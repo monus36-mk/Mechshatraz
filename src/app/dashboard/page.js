@@ -1,0 +1,566 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { events } from "@/lib/eventsData";
+import { Terminal, Shield, QrCode, Calendar, MapPin, Award, Trash2, ArrowRight } from "lucide-react";
+
+export default function Dashboard() {
+  const router = useRouter();
+  
+  const [user, setUser] = useState(null);
+  const [registeredIds, setRegisteredIds] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false);
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      const stored = localStorage.getItem("voltx_user");
+      if (!stored) {
+        router.push("/login?redirect=/dashboard");
+        return;
+      }
+      
+      try {
+        const parsedUser = JSON.parse(stored);
+        setUser(parsedUser);
+        
+        if (parsedUser.role === "admin") {
+          router.push("/admin");
+          return;
+        }
+
+        // Fetch user's registrations
+        const res = await fetch(`/api/events/register?userId=${parsedUser.id}`);
+        if (res.ok) {
+          const data = await res.json();
+          setRegisteredIds(data.registrations || []);
+        }
+      } catch (err) {
+        console.error("Auth check failed:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkAuth();
+  }, [router]);
+
+  const handleDeRegister = async (eventId, eventTitle) => {
+    if (!confirm(`Are you sure you want to cancel your registration for: ${eventTitle}?`)) {
+      return;
+    }
+
+    setActionLoading(true);
+    try {
+      const res = await fetch("/api/events/register", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: user.id, eventId })
+      });
+
+      if (res.ok) {
+        setRegisteredIds(registeredIds.filter(id => id !== eventId));
+      } else {
+        alert("Failed to cancel registration.");
+      }
+    } catch (err) {
+      alert("Network error.");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="container" style={{ padding: "100px 0", textAlign: "center" }}>
+        <h2 className="text-neon-pink">LOADING DASHBOARD...</h2>
+      </div>
+    );
+  }
+
+  // Get matching event details
+  const registeredEvents = events.filter(e => registeredIds.includes(e.id));
+
+  return (
+    <div className="dashboard-page container">
+      <div className="dashboard-grid">
+        {/* Profile Details (Left column) */}
+        <div className="profile-details-column">
+          <div className="cyber-card profile-card">
+            <div className="terminal-header">
+              <Terminal size={14} className="text-neon-pink" />
+              <span>PARTICIPANT PROFILE</span>
+            </div>
+            
+            <div className="profile-avatar-wrapper">
+              <div className="profile-avatar">
+                <span>{user?.name ? user.name.substring(0, 2).toUpperCase() : "PX"}</span>
+              </div>
+              <div>
+                <h2 className="profile-name">{user?.name}</h2>
+                <span className="cyber-badge badge-tech">{user?.role}</span>
+              </div>
+            </div>
+
+            <div className="profile-metadata-list">
+              <div className="meta-item">
+                <span className="meta-label">EMAIL ADDRESS:</span>
+                <span className="meta-val">{user?.email}</span>
+              </div>
+              <div className="meta-item">
+                <span className="meta-label">COLLEGE NAME:</span>
+                <span className="meta-val">{user?.college}</span>
+              </div>
+              <div className="meta-item">
+                <span className="meta-label">PHONE NUMBER:</span>
+                <span className="meta-val">{user?.phone}</span>
+              </div>
+              <div className="meta-item">
+                <span className="meta-label">USER ID:</span>
+                <span className="meta-val text-neon-purple">{user?.id}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Registered Events List */}
+          <div className="cyber-card registrations-card">
+            <div className="terminal-header">
+              <Calendar size={14} className="text-neon-cyan" />
+              <span>REGISTERED EVENTS</span>
+              <span className="pulse-indicator pulse-cyan" style={{ marginLeft: "auto" }}></span>
+            </div>
+
+            <h3 className="card-section-title">My Registered Events ({registeredEvents.length})</h3>
+
+            {registeredEvents.length > 0 ? (
+              <div className="registrations-list">
+                {registeredEvents.map((event) => (
+                  <div key={event.id} className="registered-event-item" style={{ borderLeftColor: event.color }}>
+                    <div className="reg-item-body">
+                      <span className="reg-item-cat">{event.category}</span>
+                      <h4>{event.title}</h4>
+                      <div className="reg-item-meta">
+                        <span><MapPin size={10} /> {event.venue}</span>
+                        <span>•</span>
+                        <span><Calendar size={10} /> {event.time}</span>
+                      </div>
+                    </div>
+                    <button 
+                      onClick={() => handleDeRegister(event.id, event.title)}
+                      disabled={actionLoading}
+                      className="de-register-btn"
+                      title="De-register"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="empty-registrations">
+                <p>No active registrations detected on your profile.</p>
+                <Link href="/events" className="btn-cyber btn-pink" style={{ marginTop: "16px" }}>
+                  <span>Explore Grid Events</span>
+                  <ArrowRight size={14} />
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Digital Ticket Gate Pass (Right column) */}
+        <div className="ticket-column">
+          <div className="cyber-card ticket-card">
+            <div className="ticket-header">
+              <span className="ticket-tag">VOLTX 2026</span>
+              <span className="ticket-tag text-neon-pink">OFFICIAL PASS</span>
+            </div>
+
+            <div className="ticket-body">
+              <div className="ticket-main-title">ENTRY PASS</div>
+              
+              <div className="ticket-user-info">
+                <div>
+                  <span className="ticket-lbl">NAME:</span>
+                  <span className="ticket-val">{user?.name}</span>
+                </div>
+                <div>
+                  <span className="ticket-lbl">COLLEGE:</span>
+                  <span className="ticket-val">{user?.college}</span>
+                </div>
+              </div>
+
+              {/* Dotted separator line */}
+              <div className="ticket-divider">
+                <div className="divider-circle left"></div>
+                <div className="divider-line"></div>
+                <div className="divider-circle right"></div>
+              </div>
+
+              {/* QR Code and barcode */}
+              <div className="ticket-footer">
+                <div className="qr-wrapper">
+                  <QrCode size={130} className="text-neon-cyan qr-icon" />
+                  <div className="qr-border-glow"></div>
+                </div>
+                <div className="ticket-scan-text">
+                  <span className="ticket-lbl">TICKET ID</span>
+                  <code className="text-neon-purple">{user?.id?.substring(0, 10).toUpperCase()}</code>
+                  <span className="scan-instructions">SHOW THIS AT ENTRY GATE</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Glowing neon barcode effect */}
+            <div className="barcode-container">
+              <div className="barcode-lines"></div>
+              <div className="barcode-text">VOLTX ENTRY PASS</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <style jsx>{`
+        .dashboard-page {
+          padding-top: 40px;
+          padding-bottom: 80px;
+        }
+        .dashboard-grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 30px;
+        }
+        
+        .terminal-header {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-family: var(--font-display);
+          font-size: 0.65rem;
+          color: var(--text-muted);
+          margin-bottom: 20px;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+          padding-bottom: 8px;
+        }
+
+        /* PROFILE CARD */
+        .profile-card {
+          margin-bottom: 30px;
+          background: rgba(18, 7, 43, 0.4);
+        }
+        .profile-card::after {
+          background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple));
+        }
+        .profile-avatar-wrapper {
+          display: flex;
+          align-items: center;
+          gap: 20px;
+          margin-bottom: 24px;
+        }
+        .profile-avatar {
+          width: 60px;
+          height: 60px;
+          border-radius: 50%;
+          border: 2px solid var(--neon-pink);
+          box-shadow: var(--shadow-neon-pink);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: rgba(255, 0, 127, 0.1);
+          font-family: var(--font-display);
+          font-size: 1.4rem;
+          font-weight: 700;
+          color: #fff;
+        }
+        .profile-name {
+          font-size: 1.4rem;
+          margin-bottom: 4px;
+        }
+        .profile-metadata-list {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+        .meta-item {
+          display: flex;
+          justify-content: space-between;
+          border-bottom: 1px dashed rgba(255, 255, 255, 0.03);
+          padding-bottom: 8px;
+          font-size: 0.95rem;
+        }
+        .meta-label {
+          font-family: var(--font-sub);
+          font-weight: 700;
+          color: var(--text-secondary);
+          letter-spacing: 0.05em;
+        }
+        .meta-val {
+          color: #fff;
+          word-break: break-all;
+          text-align: right;
+          max-width: 60%;
+        }
+
+        /* REGISTRATIONS LOG */
+        .registrations-card {
+          background: rgba(18, 7, 43, 0.4);
+        }
+        .registrations-card::after {
+          background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+        }
+        .card-section-title {
+          font-size: 1.1rem;
+          margin-bottom: 16px;
+          letter-spacing: 0.05em;
+        }
+        .registrations-list {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+        .registered-event-item {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          background: rgba(255, 255, 255, 0.02);
+          border-left: 3px solid #fff;
+          border-radius: 4px;
+          padding: 12px 16px;
+          transition: background 0.2s;
+        }
+        .registered-event-item:hover {
+          background: rgba(255, 255, 255, 0.05);
+        }
+        .reg-item-body h4 {
+          font-size: 1.05rem;
+          margin: 2px 0 6px 0;
+          color: #fff;
+        }
+        .reg-item-cat {
+          font-family: var(--font-display);
+          font-size: 0.65rem;
+          color: var(--text-muted);
+          letter-spacing: 0.05em;
+        }
+        .reg-item-meta {
+          display: flex;
+          gap: 12px;
+          color: var(--text-secondary);
+          font-size: 0.8rem;
+          align-items: center;
+        }
+        .de-register-btn {
+          background: transparent;
+          border: none;
+          color: var(--text-muted);
+          cursor: pointer;
+          padding: 8px;
+          transition: color 0.2s;
+          border-radius: 4px;
+        }
+        .de-register-btn:hover {
+          color: var(--neon-pink);
+          background: rgba(255, 0, 127, 0.1);
+        }
+        .empty-registrations {
+          text-align: center;
+          padding: 30px 20px;
+          color: var(--text-secondary);
+        }
+
+        /* ENTRY PASS TICKET */
+        .ticket-card {
+          background: #110825;
+          border: 1px dashed var(--neon-cyan);
+          border-radius: 16px;
+          padding: 0;
+          overflow: visible;
+          box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+        }
+        .ticket-card::after {
+          display: none;
+        }
+        .ticket-header {
+          display: flex;
+          justify-content: space-between;
+          background: rgba(0, 243, 255, 0.05);
+          border-bottom: 1px dashed rgba(0, 243, 255, 0.2);
+          padding: 16px 24px;
+          border-radius: 16px 16px 0 0;
+        }
+        .ticket-tag {
+          font-family: var(--font-display);
+          font-size: 0.8rem;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+        }
+        .ticket-body {
+          padding: 24px;
+        }
+        .ticket-main-title {
+          font-family: var(--font-display);
+          font-size: 2.2rem;
+          font-weight: 900;
+          letter-spacing: 0.1em;
+          text-align: center;
+          margin-bottom: 24px;
+          color: #fff;
+          text-shadow: 0 0 10px rgba(0, 243, 255, 0.4);
+        }
+        .ticket-user-info {
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+          margin-bottom: 24px;
+        }
+        .ticket-lbl {
+          font-family: var(--font-display);
+          font-size: 0.7rem;
+          color: var(--text-muted);
+          letter-spacing: 0.1em;
+          display: block;
+        }
+        .ticket-val {
+          font-family: var(--font-sub);
+          font-size: 1.2rem;
+          font-weight: 700;
+          color: #fff;
+          margin-top: 4px;
+          display: block;
+        }
+        
+        /* Dashed separator */
+        .ticket-divider {
+          position: relative;
+          height: 20px;
+          margin: 0 -24px 24px -24px;
+        }
+        .divider-line {
+          border-top: 2px dashed rgba(0, 243, 255, 0.25);
+          position: absolute;
+          top: 50%;
+          left: 0;
+          right: 0;
+          transform: translateY(-50%);
+        }
+        .divider-circle {
+          width: 20px;
+          height: 20px;
+          background: var(--bg-darker);
+          border-radius: 50%;
+          position: absolute;
+          top: 0;
+          border: 1px solid var(--border-glow-purple);
+        }
+        .divider-circle.left {
+          left: -10px;
+          border-left: none;
+        }
+        .divider-circle.right {
+          right: -10px;
+          border-right: none;
+        }
+        
+        .ticket-footer {
+          display: flex;
+          gap: 24px;
+          align-items: center;
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+        .qr-wrapper {
+          position: relative;
+          padding: 8px;
+          background: rgba(255, 255, 255, 0.02);
+          border: 1px solid rgba(0, 243, 255, 0.2);
+          border-radius: 8px;
+        }
+        .qr-icon {
+          filter: drop-shadow(0 0 4px var(--neon-cyan));
+        }
+        .qr-border-glow {
+          position: absolute;
+          top: -2px;
+          left: -2px;
+          right: -2px;
+          bottom: -2px;
+          border: 1px solid var(--neon-cyan);
+          pointer-events: none;
+          border-radius: 10px;
+          animation: ticketPulse 2s infinite;
+        }
+        @keyframes ticketPulse {
+          0% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0.4); }
+          70% { box-shadow: 0 0 0 8px rgba(0, 243, 255, 0); }
+          100% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0); }
+        }
+        .ticket-scan-text {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+        }
+        .ticket-scan-text code {
+          font-family: monospace;
+          font-size: 1.1rem;
+          letter-spacing: 0.1em;
+          background: rgba(255, 255, 255, 0.05);
+          padding: 4px 8px;
+          border-radius: 4px;
+        }
+        .scan-instructions {
+          font-family: var(--font-display);
+          font-size: 0.65rem;
+          color: var(--neon-pink);
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          margin-top: 8px;
+        }
+
+        /* Barcode footer */
+        .barcode-container {
+          background: rgba(0, 243, 255, 0.02);
+          border-top: 1px dashed rgba(0, 243, 255, 0.25);
+          border-radius: 0 0 16px 16px;
+          padding: 16px;
+          text-align: center;
+          overflow: hidden;
+        }
+        .barcode-lines {
+          height: 35px;
+          background-image: repeating-linear-gradient(
+            90deg,
+            var(--text-muted),
+            var(--text-muted) 2px,
+            transparent 2px,
+            transparent 6px,
+            var(--text-muted) 6px,
+            var(--text-muted) 7px,
+            transparent 7px,
+            transparent 12px
+          );
+          opacity: 0.3;
+          margin-bottom: 6px;
+        }
+        .barcode-text {
+          font-family: var(--font-display);
+          font-size: 0.6rem;
+          color: var(--text-muted);
+          letter-spacing: 0.3em;
+        }
+
+        @media (min-width: 768px) {
+          .dashboard-grid {
+            grid-template-columns: 1.2fr 0.8fr;
+          }
+          .ticket-column {
+            position: sticky;
+            top: 100px;
+            align-self: flex-start;
+          }
+        }
+      `}</style>
+    </div>
+  );
+}

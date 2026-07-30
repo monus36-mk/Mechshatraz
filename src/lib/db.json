@@ -1,0 +1,24 @@
+{
+  "users": [
+    {
+      "id": "admin-id-12345",
+      "name": "System Admin",
+      "email": "admin@voltx.com",
+      "password": "admin",
+      "college": "AAMEC",
+      "phone": "+91 99999 88888",
+      "role": "admin"
+    },
+    {
+      "name": "monus",
+      "email": "rare36monus@gmail.com",
+      "college": "AAMEC",
+      "phone": "8973667957",
+      "password": "Thambi03m",
+      "role": "user",
+      "id": "3pe3zs73r"
+    }
+  ],
+  "registrations": [],
+  "results": []
+}
