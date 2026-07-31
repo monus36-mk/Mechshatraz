@@ -1,29 +1,38 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { events } from "@/lib/eventsData";
 import { Trophy, ShieldAlert, Award, Star, Terminal } from "lucide-react";
 
 export default function Results() {
   const [resultsList, setResultsList] = useState([]);
+  const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchResults = async () => {
+    const fetchData = async () => {
       try {
-        const res = await fetch("/api/admin/results");
-        if (res.ok) {
-          const data = await res.json();
+        const [resultsRes, eventsRes] = await Promise.all([
+          fetch("/api/admin/results"),
+          fetch("/api/events")
+        ]);
+
+        if (resultsRes.ok) {
+          const data = await resultsRes.json();
           setResultsList(data.results || []);
         }
+
+        if (eventsRes.ok) {
+          const data = await eventsRes.json();
+          setEvents(data.events || []);
+        }
       } catch (err) {
-        console.error("Failed to fetch results:", err);
+        console.error("Failed to fetch results or events:", err);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchResults();
+    fetchData();
   }, []);
 
   if (loading) {

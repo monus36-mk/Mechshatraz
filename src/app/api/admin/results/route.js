@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getResults, saveResult } from "@/lib/db";
 
+export const dynamic = "force-dynamic";
+
 // Fetch all event winners results
 export async function GET() {
   try {

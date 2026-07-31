@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getRegistrations, getUsers } from "@/lib/db";
 
+export const dynamic = "force-dynamic";
+
 // Fetch all event registrations with user profiles mapped (Admin only)
 export async function GET() {
   try {

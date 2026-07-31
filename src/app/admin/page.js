@@ -2,8 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { events } from "@/lib/eventsData";
-import { Terminal, Users, Award, Download, Check, Save, ShieldAlert } from "lucide-react";
+import { Terminal, Users, Award, Download, Check, Save, ShieldAlert, Edit, X } from "lucide-react";
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -12,13 +11,17 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("registrations");
 
+  // Dynamic events state
+  const [events, setEvents] = useState([]);
+
   // Registrations state
   const [registrations, setRegistrations] = useState([]);
-  const [selectedEventId, setSelectedEventId] = useState(events[0].id);
+  const [selectedEventId, setSelectedEventId] = useState("");
   const [registeredUsers, setRegisteredUsers] = useState([]);
+  const [viewingUser, setViewingUser] = useState(null);
 
   // Winners declarations state
-  const [winnerEventId, setWinnerEventId] = useState(events[0].id);
+  const [winnerEventId, setWinnerEventId] = useState("");
   const [winner1st, setWinner1st] = useState("");
   const [winner2nd, setWinner2nd] = useState("");
   const [winner3rd, setWinner3rd] = useState("");
@@ -27,7 +30,35 @@ export default function AdminDashboard() {
   const [updating, setUpdating] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
-  // Authenticate Admin
+  // Manage Events Edit state
+  const [editEventId, setEditEventId] = useState("");
+  const [editVenue, setEditVenue] = useState("");
+  const [editTime, setEditTime] = useState("");
+  const [editPrizePool, setEditPrizePool] = useState("");
+  const [editRules, setEditRules] = useState("");
+  const [editCoord1Name, setEditCoord1Name] = useState("");
+  const [editCoord1Phone, setEditCoord1Phone] = useState("");
+  const [editCoord2Name, setEditCoord2Name] = useState("");
+  const [editCoord2Phone, setEditCoord2Phone] = useState("");
+
+  // Sync edit form fields when selecting a different event to edit
+  const handleSelectEditEvent = (eventId, currentEvents = events) => {
+    setEditEventId(eventId);
+    const ev = currentEvents.find(e => e.id === eventId);
+    if (ev) {
+      setEditVenue(ev.venue || "");
+      setEditTime(ev.time || "");
+      setEditPrizePool(ev.prizePool || "");
+      setEditRules(ev.rules ? ev.rules.join("\n") : "");
+      
+      setEditCoord1Name(ev.coordinators?.[0]?.name || "");
+      setEditCoord1Phone(ev.coordinators?.[0]?.phone || "");
+      setEditCoord2Name(ev.coordinators?.[1]?.name || "");
+      setEditCoord2Phone(ev.coordinators?.[1]?.phone || "");
+    }
+  };
+
+  // Authenticate Admin and Fetch Data
   useEffect(() => {
     const checkAdmin = async () => {
       const stored = localStorage.getItem("voltx_user");
@@ -44,11 +75,19 @@ export default function AdminDashboard() {
         }
         setUser(parsed);
 
-        // Fetch all registrations and results
-        const [regRes, resultsRes] = await Promise.all([
+        // Fetch registrations, results, and events list
+        const [regRes, resultsRes, eventsRes] = await Promise.all([
           fetch("/api/admin/registrations"),
-          fetch("/api/admin/results")
+          fetch("/api/admin/results"),
+          fetch("/api/events")
         ]);
+
+        let fetchedEvents = [];
+        if (eventsRes.ok) {
+          const data = await eventsRes.json();
+          fetchedEvents = data.events || [];
+          setEvents(fetchedEvents);
+        }
 
         if (regRes.ok) {
           const data = await regRes.json();
@@ -58,6 +97,13 @@ export default function AdminDashboard() {
         if (resultsRes.ok) {
           const data = await resultsRes.json();
           setResults(data.results || []);
+        }
+
+        // Initialize selected IDs after events are loaded
+        if (fetchedEvents.length > 0) {
+          setSelectedEventId(fetchedEvents[0].id);
+          setWinnerEventId(fetchedEvents[0].id);
+          handleSelectEditEvent(fetchedEvents[0].id, fetchedEvents);
         }
 
       } catch (err) {
@@ -136,6 +182,52 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleSaveEventDetails = async (e) => {
+    e.preventDefault();
+    setUpdating(true);
+    setStatusMessage("");
+
+    const currentEvent = events.find(ev => ev.id === editEventId);
+    if (!currentEvent) {
+      setStatusMessage("ERROR: Event not found.");
+      setUpdating(false);
+      return;
+    }
+
+    const updatedEvent = {
+      ...currentEvent,
+      venue: editVenue,
+      time: editTime,
+      prizePool: editPrizePool,
+      rules: editRules.split("\n").map(r => r.trim()).filter(Boolean),
+      coordinators: [
+        { name: editCoord1Name, phone: editCoord1Phone },
+        { name: editCoord2Name, phone: editCoord2Phone }
+      ].filter(c => c.name || c.phone)
+    };
+
+    try {
+      const res = await fetch("/api/events", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ event: updatedEvent })
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        setEvents(events.map(ev => ev.id === editEventId ? data.event : ev));
+        setStatusMessage("EVENT DETAILS UPDATED SUCCESSFULLY!");
+        setTimeout(() => setStatusMessage(""), 4000);
+      } else {
+        setStatusMessage("ERROR: Unable to update event in database.");
+      }
+    } catch (err) {
+      setStatusMessage("SYSTEM FAULT: Network write failure.");
+    } finally {
+      setUpdating(false);
+    }
+  };
+
   // Export registrations as CSV file
   const exportToCSV = () => {
     if (registeredUsers.length === 0) return;
@@ -205,6 +297,13 @@ export default function AdminDashboard() {
           <Award size={16} />
           <span>DECLARE WINNERS</span>
         </button>
+        <button 
+          className={`admin-tab ${activeTab === "manage-events" ? "active" : ""}`}
+          onClick={() => setActiveTab("manage-events")}
+        >
+          <Edit size={16} />
+          <span>MANAGE EVENTS</span>
+        </button>
       </div>
 
       {/* TAB CONTENT: REGISTRATIONS */}
@@ -256,17 +355,23 @@ export default function AdminDashboard() {
                   <thead>
                     <tr>
                       <th>S.NO</th>
-                      <th>PARTICIPANT NAME</th>
-                      <th>SECURE EMAIL</th>
-                      <th>COLLEGE NODE</th>
-                      <th>PHONE FREQUENCY</th>
+                      <th>PARTICIPANT NAME (CLICK ROW TO VIEW PROFILE)</th>
+                      <th>EMAIL ADDRESS</th>
+                      <th>COLLEGE</th>
+                      <th>PHONE NUMBER</th>
                     </tr>
                   </thead>
                   <tbody>
                     {registeredUsers.map((pUser, index) => (
-                      <tr key={pUser.id}>
+                      <tr 
+                        key={pUser.id} 
+                        onClick={() => setViewingUser(pUser)}
+                        style={{ cursor: "pointer" }}
+                        className="clickable-row"
+                        title="Click to view full participant profile"
+                      >
                         <td>{index + 1}</td>
-                        <td className="text-neon-pink">{pUser.name}</td>
+                        <td className="text-neon-pink" style={{ fontWeight: "bold" }}>{pUser.name}</td>
                         <td>{pUser.email}</td>
                         <td>{pUser.college}</td>
                         <td>{pUser.phone}</td>
@@ -360,7 +465,229 @@ export default function AdminDashboard() {
         </div>
       )}
 
+      {/* TAB CONTENT: MANAGE EVENTS */}
+      {activeTab === "manage-events" && (
+        <div className="tab-content">
+          <div className="cyber-card control-card">
+            <div className="selector-bar" style={{ marginBottom: "30px" }}>
+              <div className="select-wrapper">
+                <label className="cyber-label">Select Event to Edit:</label>
+                <select 
+                  value={editEventId}
+                  onChange={(e) => handleSelectEditEvent(e.target.value)}
+                  className="cyber-select"
+                >
+                  {events.map((e) => (
+                    <option key={e.id} value={e.id}>{e.title}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <form onSubmit={handleSaveEventDetails} className="cyber-form">
+              <div className="form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px", marginBottom: "20px" }}>
+                <div className="form-group">
+                  <label className="cyber-label">EVENT VENUE</label>
+                  <input 
+                    type="text"
+                    required
+                    placeholder="e.g. Main Seminar Hall"
+                    value={editVenue}
+                    onChange={(e) => setEditVenue(e.target.value)}
+                    className="cyber-input"
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="cyber-label">EVENT SCHEDULE TIME</label>
+                  <input 
+                    type="text"
+                    required
+                    placeholder="e.g. Day 1 - 10:30 AM"
+                    value={editTime}
+                    onChange={(e) => setEditTime(e.target.value)}
+                    className="cyber-input"
+                  />
+                </div>
+              </div>
+
+              <div className="form-group" style={{ marginBottom: "20px" }}>
+                <label className="cyber-label">PRIZE POOL DETAILS</label>
+                <input 
+                  type="text"
+                  required
+                  placeholder="e.g. ₹5,000 (1st: ₹2,500, 2nd: ₹1,500, 3rd: ₹1,000)"
+                  value={editPrizePool}
+                  onChange={(e) => setEditPrizePool(e.target.value)}
+                  className="cyber-input"
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: "20px" }}>
+                <label className="cyber-label">EVENT RULES & GUIDELINES (ONE RULE PER LINE)</label>
+                <textarea 
+                  rows={6}
+                  required
+                  placeholder="Enter each rule on a new line..."
+                  value={editRules}
+                  onChange={(e) => setEditRules(e.target.value)}
+                  className="cyber-input"
+                  style={{ fontFamily: "inherit", resize: "vertical" }}
+                />
+              </div>
+
+              <h3 className="cyber-label" style={{ marginTop: "30px", marginBottom: "15px", fontSize: "0.95rem", color: "var(--neon-pink)", textTransform: "uppercase" }}>
+                Coordinators Contact Details
+              </h3>
+              
+              <div className="form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px", marginBottom: "15px" }}>
+                <div className="form-group">
+                  <label className="cyber-label">CO-ORDINATOR 1 NAME</label>
+                  <input 
+                    type="text"
+                    placeholder="Coordinator Name"
+                    value={editCoord1Name}
+                    onChange={(e) => setEditCoord1Name(e.target.value)}
+                    className="cyber-input"
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="cyber-label">CO-ORDINATOR 1 PHONE NUMBER</label>
+                  <input 
+                    type="text"
+                    placeholder="Phone e.g. +91 99999 88888"
+                    value={editCoord1Phone}
+                    onChange={(e) => setEditCoord1Phone(e.target.value)}
+                    className="cyber-input"
+                  />
+                </div>
+              </div>
+
+              <div className="form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px", marginBottom: "30px" }}>
+                <div className="form-group">
+                  <label className="cyber-label">CO-ORDINATOR 2 NAME</label>
+                  <input 
+                    type="text"
+                    placeholder="Coordinator Name"
+                    value={editCoord2Name}
+                    onChange={(e) => setEditCoord2Name(e.target.value)}
+                    className="cyber-input"
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="cyber-label">CO-ORDINATOR 2 PHONE NUMBER</label>
+                  <input 
+                    type="text"
+                    placeholder="Phone e.g. +91 99999 88888"
+                    value={editCoord2Phone}
+                    onChange={(e) => setEditCoord2Phone(e.target.value)}
+                    className="cyber-input"
+                  />
+                </div>
+              </div>
+
+              <button 
+                type="submit" 
+                disabled={updating}
+                className="btn-cyber btn-cyan save-btn"
+                style={{ width: "100%" }}
+              >
+                <Save size={18} />
+                <span>{updating ? "MODIFYING RECORD..." : "SAVE EVENT DETAILS"}</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {statusMessage && (
+        <div className="admin-status-toast">
+          <ShieldAlert size={18} className={statusMessage.startsWith("ERROR") || statusMessage.startsWith("SYSTEM") ? "text-neon-pink" : "text-neon-cyan"} />
+          <span>{statusMessage}</span>
+        </div>
+      )}
+
+      {/* Participant Detail Modal Overlay */}
+      {viewingUser && (
+        <div className="modal-overlay" onClick={() => setViewingUser(null)}>
+          <div className="cyber-card modal-card" onClick={(e) => e.stopPropagation()} style={{ width: "90%", maxWidth: "500px", border: "1px solid var(--neon-pink)", boxShadow: "0 0 25px rgba(255, 0, 127, 0.3)", position: "relative" }}>
+            <div className="terminal-header" style={{ borderBottom: "1px solid rgba(255, 0, 127, 0.2)", paddingBottom: "10px", marginBottom: "20px" }}>
+              <Terminal size={14} className="text-neon-pink" style={{ marginRight: "8px" }} />
+              <span style={{ fontSize: "0.85rem", letterSpacing: "0.1em", fontWeight: "bold" }}>PARTICIPANT DETAIL PROFILE</span>
+              <button 
+                onClick={() => setViewingUser(null)} 
+                style={{ marginLeft: "auto", background: "none", border: "none", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center" }}
+              >
+                <X size={16} className="text-neon-pink" />
+              </button>
+            </div>
+
+            <div>
+              <div style={{ display: "flex", alignItems: "center", gap: "15px", marginBottom: "25px" }}>
+                <div style={{ width: "55px", height: "55px", borderRadius: "50%", background: "rgba(255, 0, 127, 0.1)", border: "1px solid var(--neon-pink)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "bold", fontSize: "1.3rem", color: "var(--neon-pink)" }}>
+                  {viewingUser.name.substring(0, 2).toUpperCase()}
+                </div>
+                <div>
+                  <h3 style={{ margin: 0, fontSize: "1.4rem", letterSpacing: "0.05em" }} className="text-neon-pink">{viewingUser.name}</h3>
+                  <span className="cyber-badge badge-tech" style={{ fontSize: "0.7rem", marginTop: "4px", display: "inline-block" }}>{viewingUser.role || "PARTICIPANT"}</span>
+                </div>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "12px", marginBottom: "25px" }}>
+                <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid rgba(255, 255, 255, 0.05)", padding: "12px 15px", borderRadius: "4px" }}>
+                  <span style={{ fontSize: "0.7rem", color: "var(--text-muted)", display: "block", letterSpacing: "0.1em", marginBottom: "2px" }}>COLLEGE NAME</span>
+                  <span style={{ fontSize: "0.95rem", color: "#fff" }}>{viewingUser.college}</span>
+                </div>
+                <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid rgba(255, 255, 255, 0.05)", padding: "12px 15px", borderRadius: "4px" }}>
+                  <span style={{ fontSize: "0.7rem", color: "var(--text-muted)", display: "block", letterSpacing: "0.1em", marginBottom: "2px" }}>EMAIL ADDRESS</span>
+                  <span style={{ fontSize: "0.95rem", color: "#fff" }}>{viewingUser.email}</span>
+                </div>
+                <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid rgba(255, 255, 255, 0.05)", padding: "12px 15px", borderRadius: "4px" }}>
+                  <span style={{ fontSize: "0.7rem", color: "var(--text-muted)", display: "block", letterSpacing: "0.1em", marginBottom: "2px" }}>PHONE NUMBER</span>
+                  <span style={{ fontSize: "0.95rem", color: "var(--neon-cyan)" }}>{viewingUser.phone}</span>
+                </div>
+                
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+                  <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid rgba(255, 255, 255, 0.05)", padding: "12px 15px", borderRadius: "4px" }}>
+                    <span style={{ fontSize: "0.7rem", color: "var(--text-muted)", display: "block", letterSpacing: "0.1em", marginBottom: "2px" }}>DEPARTMENT / BRANCH</span>
+                    <span style={{ fontSize: "0.95rem", color: "var(--neon-yellow)", fontWeight: "bold" }}>{viewingUser.department || "N/A"}</span>
+                  </div>
+                  <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid rgba(255, 255, 255, 0.05)", padding: "12px 15px", borderRadius: "4px" }}>
+                    <span style={{ fontSize: "0.7rem", color: "var(--text-muted)", display: "block", letterSpacing: "0.1em", marginBottom: "2px" }}>YEAR OF STUDY</span>
+                    <span style={{ fontSize: "0.95rem", color: "#fff" }}>{viewingUser.year ? `${viewingUser.year} Year` : "N/A"}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button className="btn-cyber btn-pink" onClick={() => setViewingUser(null)} style={{ width: "100%", padding: "12px" }}>
+              CLOSE TERMINAL PROFILE
+            </button>
+          </div>
+        </div>
+      )}
+
       <style jsx>{`
+        .clickable-row {
+          cursor: pointer;
+          transition: background 0.15s ease;
+        }
+        .clickable-row:hover {
+          background: rgba(255, 0, 127, 0.05) !important;
+        }
+        .modal-overlay {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100vw;
+          height: 100vh;
+          background: rgba(2, 0, 5, 0.85);
+          backdrop-filter: blur(5px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 100001;
+        }
         .admin-page {
           padding-top: 40px;
           padding-bottom: 80px;
@@ -390,6 +717,12 @@ export default function AdminDashboard() {
           margin-bottom: 30px;
           border-bottom: 1px solid rgba(255, 255, 255, 0.05);
           padding-bottom: 10px;
+          overflow-x: auto;
+          white-space: nowrap;
+          -webkit-overflow-scrolling: touch;
+        }
+        .admin-tabs::-webkit-scrollbar {
+          display: none;
         }
         .admin-tab {
           display: flex;
@@ -406,6 +739,7 @@ export default function AdminDashboard() {
           padding: 10px 16px;
           transition: all 0.2s;
           border-radius: 4px;
+          flex-shrink: 0;
         }
         .admin-tab:hover, .admin-tab.active {
           color: #fff;

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Terminal, Award, Users, Trophy, ChevronRight, Zap } from "lucide-react";
+import { Terminal, Award, Users, Trophy, ChevronRight, Zap, Calendar, Clock } from "lucide-react";
 import ElectricCanvas from "./components/ElectricCanvas";
 import ConfettiPopper from "./components/ConfettiPopper";
 
@@ -16,6 +16,19 @@ export default function Home() {
 
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [showPreloader, setShowPreloader] = useState(true);
+  const [user, setUser] = useState(null);
+
+  // Load user from localStorage on mount
+  useEffect(() => {
+    const stored = localStorage.getItem("user");
+    if (stored) {
+      try {
+        setUser(JSON.parse(stored));
+      } catch (err) {
+        console.error("Error parsing user from localStorage:", err);
+      }
+    }
+  }, []);
 
   // Preloader logic
   useEffect(() => {
@@ -34,9 +47,9 @@ export default function Home() {
     return () => clearInterval(interval);
   }, []);
 
-  // Calculate target date (30 days from now, or a set date in 2026)
+  // Calculate target date (September 9, 2026)
   useEffect(() => {
-    const targetDate = new Date("2026-10-15T09:00:00").getTime();
+    const targetDate = new Date("2026-09-09T09:00:00").getTime();
 
     const interval = setInterval(() => {
       const now = new Date().getTime();
@@ -77,14 +90,14 @@ export default function Home() {
             VOLTX 2026
           </div>
           <div className="preloader-sub">DEPARTMENT OF EEE // INITIALIZING</div>
-          
+
           {/* Progress bar container */}
           <div className="progress-bar-wrapper">
             <div className="progress-bar-fill" style={{ width: `${loadingProgress}%` }}></div>
           </div>
-          
+
           <div className="progress-percent text-neon-cyan">{loadingProgress}%</div>
-          
+
           <div className="progress-status">
             {loadingProgress < 30 && ">> Connecting to EEE database..."}
             {loadingProgress >= 30 && loadingProgress < 60 && ">> Charging high-voltage capacitors..."}
@@ -120,6 +133,20 @@ export default function Home() {
             The Ultimate Electrical & Electronics Engineering Showdown.
           </p>
 
+          {/* EVENT AND REGISTRATION DATES */}
+          <div className="hero-event-dates">
+            <div className="date-pill pill-cyan">
+              <Calendar size={14} className="text-neon-cyan" style={{ filter: "drop-shadow(0 0 3px var(--neon-cyan))" }} />
+              <span className="lbl">EVENT DATE:</span>
+              <span className="val">SEPT 09, 2026</span>
+            </div>
+            <div className="date-pill pill-pink">
+              <Clock size={14} className="text-neon-pink" style={{ filter: "drop-shadow(0 0 3px var(--neon-pink))" }} />
+              <span className="lbl">REG DEADLINE:</span>
+              <span className="val">SEPT 05, 2026</span>
+            </div>
+          </div>
+
           {/* COUNTDOWN TIMER */}
           <div className="countdown-container">
             <div className="countdown-header">COUNTDOWN TO START</div>
@@ -151,10 +178,6 @@ export default function Home() {
             <Link href="/events" className="btn-cyber btn-pink btn-large">
               <Zap size={18} />
               <span>Explore Events</span>
-            </Link>
-            <Link href="/login" className="btn-cyber btn-outline btn-large">
-              <span>Access Terminal</span>
-              <ChevronRight size={18} />
             </Link>
           </div>
         </div>
@@ -491,6 +514,97 @@ export default function Home() {
           }
           .module-cards {
             grid-template-columns: 1fr 1fr;
+          }
+        }
+        
+        @media (max-width: 480px) {
+          .countdown-container {
+            padding: 12px 6px;
+          }
+          .countdown-timer {
+            gap: 6px;
+          }
+          .time-block {
+            min-width: 50px;
+          }
+          .time-num {
+            font-size: 1.8rem;
+          }
+          .time-lbl {
+            font-size: 0.65rem;
+          }
+          .time-colon {
+            font-size: 1.4rem;
+            transform: translateY(-5px);
+          }
+        }
+
+        /* EVENT DATE HIGHLIGHTS */
+        .hero-event-dates {
+          display: flex;
+          gap: 15px;
+          margin-bottom: 35px;
+          flex-wrap: wrap;
+          justify-content: center;
+          z-index: 1;
+        }
+        .date-pill {
+          padding: 8px 18px;
+          font-size: 0.9rem;
+          font-weight: 700;
+          display: flex;
+          gap: 8px;
+          align-items: center;
+          font-family: var(--font-sub);
+          transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+          cursor: default;
+        }
+        .date-pill:hover {
+          transform: translateY(-2px);
+        }
+        .date-pill .lbl {
+          color: var(--text-secondary);
+          font-size: 0.75rem;
+          font-family: var(--font-display);
+          letter-spacing: 0.05em;
+        }
+        .date-pill .val {
+          color: #fff;
+        }
+        .pill-cyan {
+          border: 1px solid transparent;
+          background: linear-gradient(rgba(10, 5, 24, 0.95), rgba(10, 5, 24, 0.95)) padding-box,
+                      linear-gradient(135deg, #00f3ff, rgba(0, 243, 255, 0.15)) border-box;
+          clip-path: polygon(10px 0%, 100% 0%, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0% 100%, 0% 10px);
+          box-shadow: 0 0 10px rgba(0, 243, 255, 0.05);
+        }
+        .pill-cyan:hover {
+          background: linear-gradient(rgba(10, 5, 24, 0.85), rgba(10, 5, 24, 0.85)) padding-box,
+                      linear-gradient(135deg, #00f3ff, #0099ff) border-box;
+          box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+        }
+        .pill-pink {
+          border: 1px solid transparent;
+          background: linear-gradient(rgba(10, 5, 24, 0.95), rgba(10, 5, 24, 0.95)) padding-box,
+                      linear-gradient(135deg, #ff007f, rgba(255, 0, 127, 0.15)) border-box;
+          clip-path: polygon(0% 0%, calc(100% - 10px) 0%, 100% 10px, 100% 100%, 10px 100%, 0% calc(100% - 10px));
+          box-shadow: 0 0 10px rgba(255, 0, 127, 0.05);
+        }
+        .pill-pink:hover {
+          background: linear-gradient(rgba(10, 5, 24, 0.85), rgba(10, 5, 24, 0.85)) padding-box,
+                      linear-gradient(135deg, #ff007f, #b92ffc) border-box;
+          box-shadow: 0 0 15px rgba(255, 0, 127, 0.3);
+        }
+        @media (max-width: 480px) {
+          .hero-event-dates {
+            gap: 10px;
+            flex-direction: column;
+            width: 100%;
+            max-width: 320px;
+            margin-bottom: 25px;
+          }
+          .date-pill {
+            justify-content: space-between;
           }
         }
       `}</style>

@@ -3,9 +3,9 @@ import { saveUser } from "@/lib/db";
 
 export async function POST(request) {
   try {
-    const { name, email, college, phone, password } = await request.json();
+    const { name, email, college, phone, password, department, year } = await request.json();
 
-    if (!name || !email || !college || !phone || !password) {
+    if (!name || !email || !college || !phone || !password || !department || !year) {
       return NextResponse.json({ error: "All profile fields are required." }, { status: 400 });
     }
 
@@ -18,6 +18,8 @@ export async function POST(request) {
       college,
       phone,
       password,
+      department,
+      year,
       role: userRole
     });
 

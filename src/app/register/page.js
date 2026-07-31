@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Terminal, User, Mail, ShieldAlert, BookOpen, Phone, Key, ArrowRight } from "lucide-react";
+import { Terminal, User, Mail, ShieldAlert, BookOpen, Phone, Key, ArrowRight, Calendar } from "lucide-react";
 
 function RegisterContent() {
   const router = useRouter();
@@ -13,6 +13,8 @@ function RegisterContent() {
   const [email, setEmail] = useState("");
   const [college, setCollege] = useState("");
   const [phone, setPhone] = useState("");
+  const [department, setDepartment] = useState("CSE");
+  const [year, setYear] = useState("2");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   
@@ -55,7 +57,7 @@ function RegisterContent() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, college, phone, password }),
+        body: JSON.stringify({ name, email, college, phone, password, department, year }),
       });
 
       const data = await res.json();
@@ -155,6 +157,46 @@ function RegisterContent() {
                   onChange={(e) => setPhone(e.target.value)}
                   className="cyber-input"
                 />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="cyber-label">DEPARTMENT / BRANCH</label>
+              <div className="input-with-icon">
+                <BookOpen size={16} className="input-icon" />
+                <select 
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value)}
+                  className="cyber-input"
+                  style={{ width: "100%", background: "#05020c", color: "#fff", cursor: "pointer" }}
+                >
+                  <option value="CSE">CSE (Computer Science)</option>
+                  <option value="IT">IT (Information Technology)</option>
+                  <option value="ECE">ECE (Electronics & Communication)</option>
+                  <option value="EEE">EEE (Electrical & Electronics)</option>
+                  <option value="CHEM">CHEM (Chemical Engineering)</option>
+                  <option value="MECH">MECH (Mechanical Engineering)</option>
+                  <option value="AIDS">AIDS (Artificial Intelligence & Data Science)</option>
+                  <option value="MCA">MCA (Master of Computer Applications)</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="cyber-label">YEAR OF STUDY</label>
+              <div className="input-with-icon">
+                <Calendar size={16} className="input-icon" />
+                <select 
+                  value={year}
+                  onChange={(e) => setYear(e.target.value)}
+                  className="cyber-input"
+                  style={{ width: "100%", background: "#05020c", color: "#fff", cursor: "pointer" }}
+                >
+                  <option value="2">2nd Year</option>
+                  <option value="3">3rd Year</option>
+                  <option value="4">4th Year</option>
+                  <option value="PG">PG (Post Graduate)</option>
+                </select>
               </div>
             </div>
 

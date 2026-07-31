@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { events } from "@/lib/eventsData";
 import { Terminal, Shield, QrCode, Calendar, MapPin, Award, Trash2, ArrowRight } from "lucide-react";
 
 export default function Dashboard() {
@@ -11,6 +10,7 @@ export default function Dashboard() {
   
   const [user, setUser] = useState(null);
   const [registeredIds, setRegisteredIds] = useState([]);
+  const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
 
@@ -31,11 +31,20 @@ export default function Dashboard() {
           return;
         }
 
-        // Fetch user's registrations
-        const res = await fetch(`/api/events/register?userId=${parsedUser.id}`);
-        if (res.ok) {
-          const data = await res.json();
+        // Fetch user's registrations and events database list
+        const [regRes, eventsRes] = await Promise.all([
+          fetch(`/api/events/register?userId=${parsedUser.id}`),
+          fetch("/api/events")
+        ]);
+
+        if (regRes.ok) {
+          const data = await regRes.json();
           setRegisteredIds(data.registrations || []);
+        }
+
+        if (eventsRes.ok) {
+          const data = await eventsRes.json();
+          setEvents(data.events || []);
         }
       } catch (err) {
         console.error("Auth check failed:", err);
@@ -117,6 +126,18 @@ export default function Dashboard() {
                 <span className="meta-label">PHONE NUMBER:</span>
                 <span className="meta-val">{user?.phone}</span>
               </div>
+              {user?.department && (
+                <div className="meta-item">
+                  <span className="meta-label">DEPARTMENT:</span>
+                  <span className="meta-val text-neon-yellow">{user.department}</span>
+                </div>
+              )}
+              {user?.year && (
+                <div className="meta-item">
+                  <span className="meta-label">YEAR OF STUDY:</span>
+                  <span className="meta-val">{user.year === "PG" ? "Post Graduate (PG)" : `${user.year} Year`}</span>
+                </div>
+              )}
               <div className="meta-item">
                 <span className="meta-label">USER ID:</span>
                 <span className="meta-val text-neon-purple">{user?.id}</span>

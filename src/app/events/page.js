@@ -2,13 +2,12 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { events } from "@/lib/eventsData";
-import { Search, Calendar, MapPin, User, Award, X, Zap, Check } from "lucide-react";
+import { Search, Calendar, MapPin, User, Award, X, Zap, Check, Terminal } from "lucide-react";
 
 function EventsContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  
+
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [selectedEvent, setSelectedEvent] = useState(null);
@@ -16,6 +15,26 @@ function EventsContent() {
   const [registeredEvents, setRegisteredEvents] = useState([]);
   const [regLoading, setRegLoading] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
+  const [dbEvents, setDbEvents] = useState([]);
+
+  // Check if current date is past September 5th, 2026 deadline
+  const isRegistrationClosed = new Date() > new Date("2026-09-05T23:59:59");
+
+  // Fetch events from DB on mount
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const res = await fetch("/api/events");
+        if (res.ok) {
+          const data = await res.json();
+          setDbEvents(data.events || []);
+        }
+      } catch (err) {
+        console.error("Failed to fetch events from DB:", err);
+      }
+    };
+    fetchEvents();
+  }, []);
 
   // Sync with category param from home page if present
   useEffect(() => {
@@ -33,7 +52,7 @@ function EventsContent() {
         try {
           const parsed = JSON.parse(stored);
           setUser(parsed);
-          
+
           // Fetch registrations from API
           const response = await fetch(`/api/events/register?userId=${parsed.id}`);
           if (response.ok) {
@@ -61,7 +80,7 @@ function EventsContent() {
     try {
       const isRegistered = registeredEvents.includes(eventId);
       const method = isRegistered ? "DELETE" : "POST";
-      
+
       const response = await fetch("/api/events/register", {
         method,
         headers: { "Content-Type": "application/json" },
@@ -87,12 +106,12 @@ function EventsContent() {
   };
 
   // Filter logic
-  const filteredEvents = events.filter((event) => {
+  const filteredEvents = dbEvents.filter((event) => {
     const matchesSearch = event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          event.description.toLowerCase().includes(searchQuery.toLowerCase());
-    
+      event.description.toLowerCase().includes(searchQuery.toLowerCase());
+
     const matchesCategory = activeCategory === "All" || event.category === activeCategory;
-    
+
     return matchesSearch && matchesCategory;
   });
 
@@ -105,9 +124,9 @@ function EventsContent() {
           {/* Search Input */}
           <div className="search-bar-container">
             <Search className="search-icon" size={20} />
-            <input 
-              type="text" 
-              placeholder="Search event..." 
+            <input
+              type="text"
+              placeholder="Search event..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="cyber-input search-input"
@@ -118,12 +137,12 @@ function EventsContent() {
               </button>
             )}
           </div>
-          
+
           {/* Filter Tabs */}
           <div className="filter-tabs">
             {["All", "Technical", "Non-Technical"].map((cat) => (
-              <button 
-                key={cat} 
+              <button
+                key={cat}
                 className={`filter-tab ${activeCategory === cat ? "active" : ""}`}
                 onClick={() => setActiveCategory(cat)}
               >
@@ -140,9 +159,9 @@ function EventsContent() {
           {filteredEvents.map((event) => {
             const isRegistered = registeredEvents.includes(event.id);
             return (
-              <div 
-                key={event.id} 
-                className="cyber-card event-card" 
+              <div
+                key={event.id}
+                className="cyber-card event-card"
                 style={{ "--accent-color": event.color }}
               >
                 {/* 3 window dots like in the reference image */}
@@ -151,7 +170,7 @@ function EventsContent() {
                   <span className="dot dot-cyan"></span>
                   <span className="dot dot-purple"></span>
                 </div>
-                
+
                 {/* Card Background Gradient */}
                 <div className="card-bg-gradient" style={{ background: event.gradient }}></div>
 
@@ -176,8 +195,8 @@ function EventsContent() {
 
                 {/* Explore Trigger Button */}
                 <div className="card-actions">
-                  <button 
-                    onClick={() => setSelectedEvent(event)} 
+                  <button
+                    onClick={() => setSelectedEvent(event)}
                     className="btn-cyber btn-explore"
                   >
                     Explore
@@ -265,26 +284,36 @@ function EventsContent() {
 
             {/* Registration Action */}
             <div className="modal-actions">
-              <button 
-                onClick={() => handleRegister(selectedEvent.id)}
-                disabled={regLoading}
-                className={`btn-cyber btn-large ${registeredEvents.includes(selectedEvent.id) ? "btn-outline" : "btn-pink"}`}
-                style={{ width: "100%" }}
-              >
-                {regLoading ? (
-                  <span>REGISTERING...</span>
-                ) : registeredEvents.includes(selectedEvent.id) ? (
-                  <>
-                    <Check size={18} />
-                    <span>Cancel Registration</span>
-                  </>
-                ) : (
-                  <>
-                    <Zap size={18} />
-                    <span>{user ? "Register for Event" : "Login to Register"}</span>
-                  </>
-                )}
-              </button>
+              {isRegistrationClosed ? (
+                <button
+                  disabled
+                  className="btn-cyber btn-outline btn-large"
+                  style={{ width: "100%", opacity: 0.6, cursor: "not-allowed" }}
+                >
+                  <span>Registration Closed</span>
+                </button>
+              ) : (
+                <button
+                  onClick={() => handleRegister(selectedEvent.id)}
+                  disabled={regLoading}
+                  className={`btn-cyber btn-large ${registeredEvents.includes(selectedEvent.id) ? "btn-outline" : "btn-pink"}`}
+                  style={{ width: "100%" }}
+                >
+                  {regLoading ? (
+                    <span>REGISTERING...</span>
+                  ) : registeredEvents.includes(selectedEvent.id) ? (
+                    <>
+                      <Check size={18} />
+                      <span>Cancel Registration</span>
+                    </>
+                  ) : (
+                    <>
+                      <Zap size={18} />
+                      <span>{user ? "Register for Event" : "Login to Register"}</span>
+                    </>
+                  )}
+                </button>
+              )}
             </div>
           </div>
         </div>

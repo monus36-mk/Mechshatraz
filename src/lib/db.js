@@ -35,6 +35,8 @@ const UserSchema = new mongoose.Schema({
   password: { type: String, required: true },
   college: { type: String, required: true },
   phone: { type: String, required: true },
+  department: { type: String, default: "" },
+  year: { type: String, default: "" },
   role: { type: String, default: "user" }
 });
 
@@ -51,9 +53,24 @@ const ResultSchema = new mongoose.Schema({
   winner3rd: { type: String, default: "" }
 });
 
+const EventSchema = new mongoose.Schema({
+  id: { type: String, required: true, unique: true },
+  title: { type: String, required: true },
+  category: { type: String, required: true },
+  description: { type: String, default: "" },
+  rules: { type: [String], default: [] },
+  prizePool: { type: String, default: "" },
+  coordinators: [{ name: String, phone: String }],
+  venue: { type: String, default: "" },
+  time: { type: String, default: "" },
+  color: { type: String, default: "" },
+  gradient: { type: String, default: "" }
+});
+
 const MongoUser = mongoose.models.User || mongoose.model("User", UserSchema);
 const MongoRegistration = mongoose.models.Registration || mongoose.model("Registration", RegistrationSchema);
 const MongoResult = mongoose.models.Result || mongoose.model("Result", ResultSchema);
+const MongoEvent = mongoose.models.Event || mongoose.model("Event", EventSchema);
 
 // -------------------------------------------------------------
 // LOCAL JSON DB UTILS
@@ -62,15 +79,17 @@ function readJsonDb() {
   try {
     if (!fs.existsSync(JSON_DB_PATH)) {
       // Create empty db structures if file does not exist
-      const defaultDb = { users: [], registrations: [], results: [] };
+      const defaultDb = { users: [], registrations: [], results: [], events: [] };
       fs.writeFileSync(JSON_DB_PATH, JSON.stringify(defaultDb, null, 2), "utf8");
       return defaultDb;
     }
     const data = fs.readFileSync(JSON_DB_PATH, "utf8");
-    return JSON.parse(data || '{"users":[],"registrations":[],"results":[]}');
+    const parsed = JSON.parse(data || '{"users":[],"registrations":[],"results":[],"events":[]}');
+    if (!parsed.events) parsed.events = [];
+    return parsed;
   } catch (err) {
     console.error("Error reading JSON database:", err);
-    return { users: [], registrations: [], results: [] };
+    return { users: [], registrations: [], results: [], events: [] };
   }
 }
 
@@ -98,6 +117,8 @@ export async function getUsers() {
       password: u.password,
       college: u.college,
       phone: u.phone,
+      department: u.department || "",
+      year: u.year || "",
       role: u.role
     }));
   } else {
@@ -108,7 +129,28 @@ export async function getUsers() {
 export async function getUserByEmail(email) {
   const useMongo = await connectMongo();
   if (useMongo) {
-    const u = await MongoUser.findOne({ email });
+    let u = await MongoUser.findOne({ email });
+    
+    // Auto-seed default admin account into MongoDB if database is brand new
+    if (!u && email.toLowerCase() === "admin@voltx.com") {
+      try {
+        const defaultAdmin = new MongoUser({
+          name: "System Admin",
+          email: "admin@voltx.com",
+          password: "admin",
+          college: "AAMEC",
+          phone: "+91 99999 88888",
+          department: "EEE",
+          year: "4",
+          role: "admin"
+        });
+        u = await defaultAdmin.save();
+        console.log(">>> Auto-seeded default admin account in MongoDB Atlas.");
+      } catch (err) {
+        console.error("Failed to seed default admin in MongoDB:", err);
+      }
+    }
+
     if (!u) return null;
     return {
       id: u._id.toString(),
@@ -117,6 +159,8 @@ export async function getUserByEmail(email) {
       password: u.password,
       college: u.college,
       phone: u.phone,
+      department: u.department || "",
+      year: u.year || "",
       role: u.role
     };
   } else {
@@ -256,3 +300,62 @@ export async function saveResult(eventId, { winner1st, winner2nd, winner3rd }) {
     return newResult;
   }
 }
+
+// --- EVENT DYNAMIC MANAGEMENT OPERATIONS ---
+export async function getDbEvents() {
+  const useMongo = await connectMongo();
+  if (useMongo) {
+    const list = await MongoEvent.find({});
+    return list.map(e => ({
+      id: e.id,
+      title: e.title,
+      category: e.category,
+      description: e.description,
+      rules: e.rules,
+      prizePool: e.prizePool,
+      coordinators: e.coordinators.map(c => ({ name: c.name, phone: c.phone })),
+      venue: e.venue,
+      time: e.time,
+      color: e.color,
+      gradient: e.gradient
+    }));
+  } else {
+    return readJsonDb().events || [];
+  }
+}
+
+export async function saveDbEvent(eventData) {
+  const useMongo = await connectMongo();
+  if (useMongo) {
+    const updated = await MongoEvent.findOneAndUpdate(
+      { id: eventData.id },
+      eventData,
+      { upsert: true, new: true }
+    );
+    return {
+      id: updated.id,
+      title: updated.title,
+      category: updated.category,
+      description: updated.description,
+      rules: updated.rules,
+      prizePool: updated.prizePool,
+      coordinators: updated.coordinators.map(c => ({ name: c.name, phone: c.phone })),
+      venue: updated.venue,
+      time: updated.time,
+      color: updated.color,
+      gradient: updated.gradient
+    };
+  } else {
+    const db = readJsonDb();
+    if (!db.events) db.events = [];
+    const index = db.events.findIndex(e => e.id === eventData.id);
+    if (index !== -1) {
+      db.events[index] = eventData;
+    } else {
+      db.events.push(eventData);
+    }
+    writeJsonDb(db);
+    return eventData;
+  }
+}
+
