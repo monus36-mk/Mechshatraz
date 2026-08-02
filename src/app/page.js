@@ -18,14 +18,14 @@ export default function Home() {
   const [showPreloader, setShowPreloader] = useState(true);
   const [user, setUser] = useState(null);
 
-  // Load user from localStorage on mount
+  // Load user from sessionStorage on mount
   useEffect(() => {
-    const stored = localStorage.getItem("user");
+    const stored = sessionStorage.getItem("voltx_user");
     if (stored) {
       try {
         setUser(JSON.parse(stored));
       } catch (err) {
-        console.error("Error parsing user from localStorage:", err);
+        console.error("Error parsing user from sessionStorage:", err);
       }
     }
   }, []);

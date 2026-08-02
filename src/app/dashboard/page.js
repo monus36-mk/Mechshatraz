@@ -3,20 +3,21 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Terminal, Shield, QrCode, Calendar, MapPin, Award, Trash2, ArrowRight } from "lucide-react";
+import { Terminal, Calendar, User, LogOut, Trash2, ArrowRight, MapPin, Copy, Check, Download } from "lucide-react";
 
 export default function Dashboard() {
   const router = useRouter();
   
   const [user, setUser] = useState(null);
   const [registeredIds, setRegisteredIds] = useState([]);
+  const [registrationsDetails, setRegistrationsDetails] = useState([]);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
 
   useEffect(() => {
     const checkAuth = async () => {
-      const stored = localStorage.getItem("voltx_user");
+      const stored = sessionStorage.getItem("voltx_user");
       if (!stored) {
         router.push("/login?redirect=/dashboard");
         return;
@@ -40,13 +41,14 @@ export default function Dashboard() {
         if (regRes.ok) {
           const data = await regRes.json();
           setRegisteredIds(data.registrations || []);
+          setRegistrationsDetails(data.registrationsDetails || []);
           if (data.user) {
             setUser(data.user);
-            const stored = localStorage.getItem("voltx_user");
+            const stored = sessionStorage.getItem("voltx_user");
             if (stored) {
               try {
                 const u = JSON.parse(stored);
-                localStorage.setItem("voltx_user", JSON.stringify({ ...u, ...data.user }));
+                sessionStorage.setItem("voltx_user", JSON.stringify({ ...u, ...data.user }));
               } catch (e) {}
             }
           }
@@ -100,7 +102,16 @@ export default function Dashboard() {
   }
 
   // Get matching event details
-  const registeredEvents = events.filter(e => registeredIds.includes(e.id));
+  const registeredEvents = events
+    .filter(e => registeredIds.includes(e.id))
+    .map(e => {
+      const reg = registrationsDetails.find(r => r.eventId === e.id) || {};
+      return {
+        ...e,
+        attended: reg.attended || false,
+        certificateUrl: reg.certificateUrl || ""
+      };
+    });
 
   return (
     <div className="dashboard-page container">
@@ -177,6 +188,31 @@ export default function Dashboard() {
                         <span>•</span>
                         <span><Calendar size={10} /> {event.time}</span>
                       </div>
+                      {event.certificateUrl && (
+                        <div style={{ marginTop: "10px" }}>
+                          <a 
+                            href={event.certificateUrl} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="btn-cyber btn-cyan"
+                            style={{ 
+                              display: "inline-flex", 
+                              alignItems: "center", 
+                              gap: "6px", 
+                              fontSize: "0.75rem", 
+                              padding: "4px 10px", 
+                              textDecoration: "none",
+                              textTransform: "uppercase",
+                              fontWeight: "bold",
+                              borderRadius: "2px",
+                              cursor: "pointer"
+                            }}
+                          >
+                            <Download size={12} />
+                            <span>Download Certificate</span>
+                          </a>
+                        </div>
+                      )}
                     </div>
                     <button 
                       onClick={() => handleDeRegister(event.id, event.title)}

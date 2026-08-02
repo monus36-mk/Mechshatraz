@@ -29,17 +29,21 @@ function RegisterContent() {
 
   // If already logged in, redirect automatically
   useEffect(() => {
-    const stored = localStorage.getItem("voltx_user");
-    if (stored) {
-      try {
-        const user = JSON.parse(stored);
-        if (user.role === "admin") {
-          router.push("/admin");
-        } else {
-          router.push("/dashboard");
-        }
-      } catch (e) {}
-    }
+    const checkRedirect = () => {
+      const stored = sessionStorage.getItem("voltx_user");
+      if (stored) {
+        try {
+          const user = JSON.parse(stored);
+          if (user.role === "admin") {
+            router.push("/admin");
+          } else {
+            router.push("/dashboard");
+          }
+        } catch (e) {}
+      }
+    };
+
+    checkRedirect();
   }, [router]);
 
   const handleSubmit = async (e) => {
@@ -63,7 +67,7 @@ function RegisterContent() {
       const data = await res.json();
 
       if (res.ok) {
-        localStorage.setItem("voltx_user", JSON.stringify(data.user));
+        sessionStorage.setItem("voltx_user", JSON.stringify(data.user));
         // Fire authentication change event for navbar reactiveness
         window.dispatchEvent(new Event("voltx_auth_change"));
         router.push(redirectPath);

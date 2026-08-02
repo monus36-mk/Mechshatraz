@@ -11,10 +11,12 @@ export async function GET() {
       getUsers()
     ]);
 
+    const safeUsers = [];
     const usersMap = {};
     users.forEach((u) => {
       const { password, ...safeUser } = u;
       usersMap[u.id] = safeUser;
+      safeUsers.push(safeUser);
     });
 
     const mappedRegs = regs.map((r) => ({
@@ -22,7 +24,7 @@ export async function GET() {
       user: usersMap[r.userId] || null
     }));
 
-    return NextResponse.json({ registrations: mappedRegs });
+    return NextResponse.json({ registrations: mappedRegs, users: safeUsers });
   } catch (err) {
     console.error("Admin registrations API error:", err);
     return NextResponse.json({ error: "System query exception." }, { status: 500 });

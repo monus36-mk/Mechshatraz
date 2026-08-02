@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { saveUser } from "@/lib/db";
+import { sendWelcomeEmail } from "@/lib/email";
 
 export async function POST(request) {
   try {
@@ -22,6 +23,13 @@ export async function POST(request) {
       year,
       role: userRole
     });
+
+    // Fire welcome pass email
+    try {
+      await sendWelcomeEmail(newUser.email, newUser.name, newUser.id);
+    } catch (e) {
+      console.error("Welcome email async dispatch exception:", e);
+    }
 
     const { password: _, ...userWithoutPassword } = newUser;
 

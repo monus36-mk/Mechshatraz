@@ -47,7 +47,7 @@ function EventsContent() {
   // Load user and their registrations
   useEffect(() => {
     const loadUserData = async () => {
-      const stored = localStorage.getItem("voltx_user");
+      const stored = sessionStorage.getItem("voltx_user");
       if (stored) {
         try {
           const parsed = JSON.parse(stored);

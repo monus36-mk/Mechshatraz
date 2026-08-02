@@ -47,7 +47,8 @@ const RegistrationSchema = new mongoose.Schema({
   eventId: { type: String, required: true },
   timestamp: { type: Date, default: Date.now },
   attended: { type: Boolean, default: false },
-  attendedAt: { type: String, default: "" }
+  attendedAt: { type: String, default: "" },
+  certificateUrl: { type: String, default: "" }
 });
 
 const ResultSchema = new mongoose.Schema({
@@ -215,10 +216,14 @@ export async function getRegistrations() {
       eventId: r.eventId,
       timestamp: r.timestamp.toISOString(),
       attended: r.attended || false,
-      attendedAt: r.attendedAt || ""
+      attendedAt: r.attendedAt || "",
+      certificateUrl: r.certificateUrl || ""
     }));
   } else {
-    return readJsonDb().registrations;
+    return (readJsonDb().registrations || []).map(r => ({
+      ...r,
+      certificateUrl: r.certificateUrl || ""
+    }));
   }
 }
 
@@ -246,11 +251,40 @@ export async function saveRegistration(userId, eventId) {
       id: Math.random().toString(36).substring(2, 11),
       userId,
       eventId,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
+      certificateUrl: ""
     };
     db.registrations.push(newReg);
     writeJsonDb(db);
     return newReg;
+  }
+}
+
+export async function updateCertificate(userId, eventId, certificateUrl) {
+  const useMongo = await connectMongo();
+  if (useMongo) {
+    const updated = await MongoRegistration.findOneAndUpdate(
+      { userId, eventId },
+      { certificateUrl },
+      { new: true }
+    );
+    if (!updated) throw new Error("Registration not found.");
+    return {
+      id: updated._id.toString(),
+      userId: updated.userId,
+      eventId: updated.eventId,
+      timestamp: updated.timestamp.toISOString(),
+      attended: updated.attended || false,
+      attendedAt: updated.attendedAt || "",
+      certificateUrl: updated.certificateUrl
+    };
+  } else {
+    const db = readJsonDb();
+    const reg = db.registrations.find(r => r.userId === userId && r.eventId === eventId);
+    if (!reg) throw new Error("Registration not found.");
+    reg.certificateUrl = certificateUrl;
+    writeJsonDb(db);
+    return reg;
   }
 }
 

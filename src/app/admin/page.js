@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Terminal, Users, Award, Download, Check, Save, ShieldAlert, Edit, X, Trash2, QrCode } from "lucide-react";
+import { Terminal, Users, Award, Download, Check, Save, ShieldAlert, Edit, X, Trash2, QrCode, RotateCw } from "lucide-react";
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -19,6 +19,8 @@ export default function AdminDashboard() {
   const [selectedEventId, setSelectedEventId] = useState("");
   const [registeredUsers, setRegisteredUsers] = useState([]);
   const [viewingUser, setViewingUser] = useState(null);
+  const [usersList, setUsersList] = useState([]);
+  const [attendanceFilter, setAttendanceFilter] = useState("gate"); // "gate", "all-events", or <eventId>
 
   // Winners declarations state
   const [winnerEventId, setWinnerEventId] = useState("");
@@ -26,7 +28,7 @@ export default function AdminDashboard() {
   const [winner2nd, setWinner2nd] = useState("");
   const [winner3rd, setWinner3rd] = useState("");
   const [results, setResults] = useState([]);
-  
+
   const [updating, setUpdating] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
@@ -62,7 +64,7 @@ export default function AdminDashboard() {
       setEditTime(ev.time || "");
       setEditPrizePool(ev.prizePool || "");
       setEditRules(ev.rules ? ev.rules.join("\n") : "");
-      
+
       setEditCoord1Name(ev.coordinators?.[0]?.name || "");
       setEditCoord1Phone(ev.coordinators?.[0]?.phone || "");
       setEditCoord2Name(ev.coordinators?.[1]?.name || "");
@@ -70,10 +72,45 @@ export default function AdminDashboard() {
     }
   };
 
+  const fetchAdminData = async (silent = false) => {
+    if (!silent) setUpdating(true);
+    try {
+      const [regRes, resultsRes, eventsRes] = await Promise.all([
+        fetch("/api/admin/registrations?t=" + Date.now()),
+        fetch("/api/admin/results?t=" + Date.now()),
+        fetch("/api/events?t=" + Date.now())
+      ]);
+
+      let fetchedEvents = [];
+      if (eventsRes.ok) {
+        const data = await eventsRes.json();
+        fetchedEvents = data.events || [];
+        setEvents(fetchedEvents);
+      }
+
+      if (regRes.ok) {
+        const data = await regRes.json();
+        setRegistrations(data.registrations || []);
+        setUsersList(data.users || []);
+      }
+
+      if (resultsRes.ok) {
+        const data = await resultsRes.json();
+        setResults(data.results || []);
+      }
+
+      return fetchedEvents;
+    } catch (err) {
+      console.error("Fetch admin data error:", err);
+    } finally {
+      if (!silent) setUpdating(false);
+    }
+  };
+
   // Authenticate Admin and Fetch Data
   useEffect(() => {
     const checkAdmin = async () => {
-      const stored = localStorage.getItem("voltx_user");
+      const stored = sessionStorage.getItem("voltx_user");
       if (!stored) {
         router.push("/login?redirect=/admin");
         return;
@@ -87,33 +124,11 @@ export default function AdminDashboard() {
         }
         setUser(parsed);
 
-        // Fetch registrations, results, and events list
-        const [regRes, resultsRes, eventsRes] = await Promise.all([
-          fetch("/api/admin/registrations"),
-          fetch("/api/admin/results"),
-          fetch("/api/events")
-        ]);
-
-        let fetchedEvents = [];
-        if (eventsRes.ok) {
-          const data = await eventsRes.json();
-          fetchedEvents = data.events || [];
-          setEvents(fetchedEvents);
-        }
-
-        if (regRes.ok) {
-          const data = await regRes.json();
-          setRegistrations(data.registrations || []);
-        }
-
-        if (resultsRes.ok) {
-          const data = await resultsRes.json();
-          setResults(data.results || []);
-        }
+        const fetchedEvents = await fetchAdminData(true);
 
         // Initialize selected IDs after events are loaded
-        if (fetchedEvents.length > 0) {
-          setSelectedEventId(fetchedEvents[0].id);
+        if (fetchedEvents && fetchedEvents.length > 0) {
+          setSelectedEventId("all");
           setWinnerEventId(fetchedEvents[0].id);
           setScanEventId(fetchedEvents[0].id);
           handleSelectEditEvent(fetchedEvents[0].id, fetchedEvents);
@@ -129,14 +144,43 @@ export default function AdminDashboard() {
     checkAdmin();
   }, [router]);
 
+  // Dynamic refresh when changing tabs to prevent caching and keep synced
+  useEffect(() => {
+    if (loading) return;
+    if (activeTab === "registrations" || activeTab === "attendance" || activeTab === "scan") {
+      fetchAdminData(true);
+    }
+  }, [activeTab]);
+
   // Sync registered users for selected event
   useEffect(() => {
     if (loading) return;
 
-    // Filter registrations matching selectedEventId
-    const matchingRegs = registrations.filter(r => r.eventId === selectedEventId);
-    setRegisteredUsers(matchingRegs.map(r => r.user).filter(Boolean));
-  }, [selectedEventId, registrations, loading]);
+    if (selectedEventId === "all") {
+      // Group registrations by userId to show unique users
+      const grouped = {};
+      registrations.forEach(r => {
+        if (!r.user) return;
+        const uId = r.userId;
+        const matchedEvent = events.find(e => e.id === r.eventId);
+        const eventTitle = matchedEvent ? matchedEvent.title : r.eventId;
+
+        if (!grouped[uId]) {
+          grouped[uId] = {
+            ...r.user,
+            registeredEvents: [{ eventId: r.eventId, title: eventTitle, attended: r.attended, attendedAt: r.attendedAt, regId: r.id }]
+          };
+        } else {
+          grouped[uId].registeredEvents.push({ eventId: r.eventId, title: eventTitle, attended: r.attended, attendedAt: r.attendedAt, regId: r.id });
+        }
+      });
+
+      setRegisteredUsers(Object.values(grouped));
+    } else {
+      const matchingRegs = registrations.filter(r => r.eventId === selectedEventId);
+      setRegisteredUsers(matchingRegs.map(r => r.user).filter(Boolean));
+    }
+  }, [selectedEventId, registrations, events, loading]);
 
   // Sync winner input fields when selected winner event changes
   useEffect(() => {
@@ -152,19 +196,22 @@ export default function AdminDashboard() {
     }
   }, [winnerEventId, results]);
 
-  const handleDeleteParticipant = async (userId) => {
+  const handleDeleteParticipant = async (userId, eventId) => {
     if (!confirm("Are you sure you want to delete this participant's event registration?")) {
       return;
     }
 
     try {
-      const res = await fetch(`/api/admin/registrations?userId=${userId}&eventId=${selectedEventId}`, {
-        method: "DELETE"
+      const targetEventId = eventId || selectedEventId;
+      const res = await fetch(`/api/admin/registrations`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, eventId: targetEventId })
       });
 
       if (res.ok) {
         // Refresh local registrations state
-        setRegistrations(prev => prev.filter(r => !(r.userId === userId && r.eventId === selectedEventId)));
+        setRegistrations(prev => prev.filter(r => !(r.userId === userId && r.eventId === targetEventId)));
       } else {
         alert("Failed to delete participant registration.");
       }
@@ -189,7 +236,7 @@ export default function AdminDashboard() {
       if (res.ok) {
         setScannedUser(data.user);
         setScannedRegs(data.registrations || []);
-        
+
         // Custom validations based on mode
         if (scanMode === "gate") {
           if (data.user.gateCheckedIn) {
@@ -259,13 +306,13 @@ export default function AdminDashboard() {
     if (activeTab !== "scan" || !scannerActive) return;
 
     let scanner = null;
-    
+
     import("html5-qrcode")
       .then(({ Html5QrcodeScanner }) => {
         scanner = new Html5QrcodeScanner(
           "reader",
-          { 
-            fps: 10, 
+          {
+            fps: 10,
             qrbox: { width: 250, height: 250 },
             aspectRatio: 1.0,
             videoConstraints: {
@@ -316,7 +363,7 @@ export default function AdminDashboard() {
 
       if (res.ok) {
         const data = await res.json();
-        
+
         // Update local results state
         const index = results.findIndex(r => r.eventId === winnerEventId);
         const updatedResult = data.result;
@@ -390,22 +437,34 @@ export default function AdminDashboard() {
   const exportToCSV = () => {
     if (registeredUsers.length === 0) return;
 
-    const eventTitle = events.find(e => e.id === selectedEventId)?.title || selectedEventId;
-    
+    const isAll = selectedEventId === "all";
+
     // CSV Header
     let csvContent = "data:text/csv;charset=utf-8,";
-    csvContent += "Serial No,Name,Email,College,Phone Number,Registration ID\r\n";
+    csvContent += isAll
+      ? "Serial No,Name,Email,College,Phone Number,Event Registered,Registration ID\r\n"
+      : "Serial No,Name,Email,College,Phone Number,Registration ID\r\n";
 
     // Row Entries
     registeredUsers.forEach((user, index) => {
-      const row = [
-        index + 1,
-        `"${user.name}"`,
-        `"${user.email}"`,
-        `"${user.college}"`,
-        `"${user.phone}"`,
-        `"${user.id}"`
-      ].join(",");
+      const row = isAll
+        ? [
+          index + 1,
+          `"${user.name}"`,
+          `"${user.email}"`,
+          `"${user.college}"`,
+          `"${user.phone}"`,
+          `"${user.eventName}"`,
+          `"${user.id}"`
+        ].join(",")
+        : [
+          index + 1,
+          `"${user.name}"`,
+          `"${user.email}"`,
+          `"${user.college}"`,
+          `"${user.phone}"`,
+          `"${user.id}"`
+        ].join(",");
       csvContent += row + "\r\n";
     });
 
@@ -413,6 +472,93 @@ export default function AdminDashboard() {
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
     link.setAttribute("download", `voltx_registrations_${selectedEventId}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const exportAttendanceToCSV = () => {
+    let listToExport = [];
+    let headers = "";
+
+    if (attendanceFilter === "gate") {
+      headers = "Serial No,Name,Email,College,Phone Number,Gate Check-In Time\r\n";
+      listToExport = usersList
+        .filter(u => u.gateCheckedIn)
+        .map((u, idx) => [
+          idx + 1,
+          `"${u.name}"`,
+          `"${u.email}"`,
+          `"${u.college}"`,
+          `"${u.phone}"`,
+          `"${u.checkedInAt ? new Date(u.checkedInAt).toLocaleString() : "Yes"}"`
+        ]);
+    } else if (attendanceFilter === "all-events") {
+      headers = "Serial No,Name,Email,College,Phone Number,Attended Events (Event: Time)\r\n";
+      const grouped = {};
+      registrations.filter(r => r.attended).forEach(r => {
+        if (!r.user) return;
+        const uId = r.userId;
+        const matchedEvent = events.find(e => e.id === r.eventId);
+        const eventTitle = matchedEvent ? matchedEvent.title : r.eventId;
+        const timeStr = r.attendedAt ? new Date(r.attendedAt).toLocaleString() : "Yes";
+
+        if (!grouped[uId]) {
+          grouped[uId] = {
+            name: r.user.name,
+            email: r.user.email,
+            college: r.user.college,
+            phone: r.user.phone,
+            events: [`${eventTitle} (${timeStr})`]
+          };
+        } else {
+          grouped[uId].events.push(`${eventTitle} (${timeStr})`);
+        }
+      });
+
+      listToExport = Object.values(grouped).map((u, idx) => [
+        idx + 1,
+        `"${u.name}"`,
+        `"${u.email}"`,
+        `"${u.college}"`,
+        `"${u.phone}"`,
+        `"${u.events.join(" | ")}"`
+      ]);
+    } else {
+      headers = "Serial No,Name,Email,College,Phone Number,Event Category,Event Title,Attendance Time\r\n";
+      const matchingRegs = registrations.filter(r => r.attended && r.eventId === attendanceFilter);
+
+      listToExport = matchingRegs.map((r, idx) => {
+        const u = r.user || {};
+        const ev = events.find(e => e.id === r.eventId) || {};
+        return [
+          idx + 1,
+          `"${u.name || "Unknown"}"`,
+          `"${u.email || ""}"`,
+          `"${u.college || ""}"`,
+          `"${u.phone || ""}"`,
+          `"${ev.category || ""}"`,
+          `"${ev.title || r.eventId}"`,
+          `"${r.attendedAt ? new Date(r.attendedAt).toLocaleString() : "Yes"}"`
+        ];
+      });
+    }
+
+    if (listToExport.length === 0) {
+      alert("No attendance records found to export.");
+      return;
+    }
+
+    let csvContent = "data:text/csv;charset=utf-8,";
+    csvContent += headers;
+    listToExport.forEach(row => {
+      csvContent += row.join(",") + "\r\n";
+    });
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `voltx_attendance_${attendanceFilter}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -430,39 +576,54 @@ export default function AdminDashboard() {
 
   return (
     <div className="admin-page container">
-      <div className="admin-header">
-        <div className="admin-badge-wrapper">
-          <Terminal size={14} className="text-neon-cyan" />
-          <span>VOLTX_ROOT_USER: {user?.name.toUpperCase()}</span>
-          <span className="pulse-indicator pulse-cyan"></span>
+      <div className="admin-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "20px" }}>
+        <div>
+          <div className="admin-badge-wrapper">
+            <Terminal size={14} className="text-neon-cyan" />
+            <span>VOLTX_ROOT_USER: {user?.name.toUpperCase()}</span>
+            <span className="pulse-indicator pulse-cyan"></span>
+          </div>
+          <h1 className="glitch-text" data-text="ADMIN TERMINAL" style={{ margin: 0 }}>ADMIN TERMINAL</h1>
         </div>
-        <h1 className="glitch-text" data-text="ADMIN TERMINAL">ADMIN TERMINAL</h1>
+        <button
+          onClick={() => {
+            fetchAdminData();
+            setStatusMessage("DATABASES RESYNCED WITH SERVER CONSOLE");
+            setTimeout(() => setStatusMessage(""), 3000);
+          }}
+          className="btn-cyber btn-cyan"
+          style={{ padding: "10px 20px", display: "flex", alignItems: "center", gap: "8px", height: "42px", marginBottom: "5px" }}
+          title="Resync local database cache with server"
+        >
+          <RotateCw size={14} className={updating ? "spin-animation" : ""} />
+          <span>REFRESH SYNC</span>
+        </button>
       </div>
 
       {/* TABS BAR */}
       <div className="admin-tabs">
-        <button 
+        <button
           className={`admin-tab ${activeTab === "registrations" ? "active" : ""}`}
           onClick={() => setActiveTab("registrations")}
         >
           <Users size={16} />
           <span>PARTICIPANT REGISTRY</span>
         </button>
-        <button 
+        <button
           className={`admin-tab ${activeTab === "winners" ? "active" : ""}`}
           onClick={() => setActiveTab("winners")}
         >
           <Award size={16} />
           <span>DECLARE WINNERS</span>
         </button>
-        <button 
+        <button
           className={`admin-tab ${activeTab === "manage-events" ? "active" : ""}`}
           onClick={() => setActiveTab("manage-events")}
         >
           <Edit size={16} />
           <span>MANAGE EVENTS</span>
         </button>
-        <button 
+        <button
           className={`admin-tab ${activeTab === "scan" ? "active" : ""}`}
           onClick={() => {
             setActiveTab("scan");
@@ -475,6 +636,13 @@ export default function AdminDashboard() {
           <QrCode size={16} />
           <span>ENTRY SCAN</span>
         </button>
+        <button
+          className={`admin-tab ${activeTab === "attendance" ? "active" : ""}`}
+          onClick={() => setActiveTab("attendance")}
+        >
+          <Check size={16} />
+          <span>ATTENDANCE LOGS</span>
+        </button>
       </div>
 
       {/* TAB CONTENT: REGISTRATIONS */}
@@ -484,11 +652,12 @@ export default function AdminDashboard() {
             <div className="selector-bar">
               <div className="select-wrapper">
                 <label className="cyber-label">Select Event Database:</label>
-                <select 
+                <select
                   value={selectedEventId}
                   onChange={(e) => setSelectedEventId(e.target.value)}
                   className="cyber-select"
                 >
+                  <option value="all">-- ALL PARTICIPANTS (SYMPOSIUM LOGS) --</option>
                   {events.map((e) => (
                     <option key={e.id} value={e.id}>{e.title}</option>
                   ))}
@@ -511,11 +680,11 @@ export default function AdminDashboard() {
               </div>
               <div className="stat-pill">
                 <span className="lbl">CATEGORY:</span>
-                <span className="val">{selectedEventDetails?.category}</span>
+                <span className="val">{selectedEventId === "all" ? "ALL SECTORS" : selectedEventDetails?.category}</span>
               </div>
               <div className="stat-pill">
                 <span className="lbl">VENUE:</span>
-                <span className="val">{selectedEventDetails?.venue}</span>
+                <span className="val">{selectedEventId === "all" ? "MULTIPLE VENUES" : selectedEventDetails?.venue}</span>
               </div>
             </div>
 
@@ -535,8 +704,8 @@ export default function AdminDashboard() {
                   </thead>
                   <tbody>
                     {registeredUsers.map((pUser, index) => (
-                      <tr 
-                        key={pUser.id} 
+                      <tr
+                        key={pUser.id || index}
                         onClick={() => setViewingUser(pUser)}
                         style={{ cursor: "pointer" }}
                         className="clickable-row"
@@ -548,16 +717,48 @@ export default function AdminDashboard() {
                         <td>{pUser.college}</td>
                         <td>{pUser.phone}</td>
                         <td style={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDeleteParticipant(pUser.id);
-                            }}
-                            className="btn-delete"
-                            title="Delete Registration"
-                          >
-                            <Trash2 size={16} />
-                          </button>
+                          {selectedEventId === "all" ? (
+                            <button
+                              onClick={async (e) => {
+                                e.stopPropagation();
+                                if (confirm(`Are you sure you want to delete ALL registrations for ${pUser.name}?`)) {
+                                  try {
+                                    const deletePromises = (pUser.registeredEvents || []).map(ev =>
+                                      fetch("/api/admin/registrations", {
+                                        method: "DELETE",
+                                        headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify({ userId: pUser.id, eventId: ev.eventId })
+                                      })
+                                    );
+                                    const delResults = await Promise.all(deletePromises);
+                                    if (delResults.every(res => res.ok)) {
+                                      setRegistrations(prev => prev.filter(r => r.userId !== pUser.id));
+                                    } else {
+                                      alert("Failed to delete some registrations.");
+                                    }
+                                  } catch (err) {
+                                    console.error("Delete all registrations exception:", err);
+                                    alert("Error occurred while deleting registrations.");
+                                  }
+                                }
+                              }}
+                              className="btn-delete"
+                              title="Delete All Registrations"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          ) : (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteParticipant(pUser.id);
+                              }}
+                              className="btn-delete"
+                              title="Delete Registration"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -592,7 +793,7 @@ export default function AdminDashboard() {
             <form onSubmit={handleUpdateWinners} className="winners-form">
               <div className="form-group">
                 <label className="cyber-label">SELECT SYMPOSIUM EVENT</label>
-                <select 
+                <select
                   value={winnerEventId}
                   onChange={(e) => setWinnerEventId(e.target.value)}
                   className="cyber-select"
@@ -605,7 +806,7 @@ export default function AdminDashboard() {
 
               <div className="form-group">
                 <label className="cyber-label">1ST PLACE (GOLD) WINNER</label>
-                <input 
+                <input
                   type="text"
                   placeholder="Enter Name (e.g. John Doe, NIT)"
                   value={winner1st}
@@ -616,7 +817,7 @@ export default function AdminDashboard() {
 
               <div className="form-group">
                 <label className="cyber-label">2ND PLACE (SILVER) WINNER</label>
-                <input 
+                <input
                   type="text"
                   placeholder="Enter Name (e.g. Jane Smith, IIT)"
                   value={winner2nd}
@@ -627,7 +828,7 @@ export default function AdminDashboard() {
 
               <div className="form-group">
                 <label className="cyber-label">3RD PLACE (BRONZE) WINNER</label>
-                <input 
+                <input
                   type="text"
                   placeholder="Enter Name (e.g. Robert Down, VIT)"
                   value={winner3rd}
@@ -636,8 +837,8 @@ export default function AdminDashboard() {
                 />
               </div>
 
-              <button 
-                type="submit" 
+              <button
+                type="submit"
                 disabled={updating}
                 className="btn-cyber btn-pink save-btn"
               >
@@ -656,7 +857,7 @@ export default function AdminDashboard() {
             <div className="selector-bar" style={{ marginBottom: "30px" }}>
               <div className="select-wrapper">
                 <label className="cyber-label">Select Event to Edit:</label>
-                <select 
+                <select
                   value={editEventId}
                   onChange={(e) => handleSelectEditEvent(e.target.value)}
                   className="cyber-select"
@@ -672,7 +873,7 @@ export default function AdminDashboard() {
               <div className="form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px", marginBottom: "20px" }}>
                 <div className="form-group">
                   <label className="cyber-label">EVENT VENUE</label>
-                  <input 
+                  <input
                     type="text"
                     required
                     placeholder="e.g. Main Seminar Hall"
@@ -684,7 +885,7 @@ export default function AdminDashboard() {
 
                 <div className="form-group">
                   <label className="cyber-label">EVENT SCHEDULE TIME</label>
-                  <input 
+                  <input
                     type="text"
                     required
                     placeholder="e.g. Day 1 - 10:30 AM"
@@ -697,7 +898,7 @@ export default function AdminDashboard() {
 
               <div className="form-group" style={{ marginBottom: "20px" }}>
                 <label className="cyber-label">PRIZE POOL DETAILS</label>
-                <input 
+                <input
                   type="text"
                   required
                   placeholder="e.g. ₹5,000 (1st: ₹2,500, 2nd: ₹1,500, 3rd: ₹1,000)"
@@ -709,7 +910,7 @@ export default function AdminDashboard() {
 
               <div className="form-group" style={{ marginBottom: "20px" }}>
                 <label className="cyber-label">EVENT RULES & GUIDELINES (ONE RULE PER LINE)</label>
-                <textarea 
+                <textarea
                   rows={6}
                   required
                   placeholder="Enter each rule on a new line..."
@@ -723,11 +924,11 @@ export default function AdminDashboard() {
               <h3 className="cyber-label" style={{ marginTop: "30px", marginBottom: "15px", fontSize: "0.95rem", color: "var(--neon-pink)", textTransform: "uppercase" }}>
                 Coordinators Contact Details
               </h3>
-              
+
               <div className="form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px", marginBottom: "15px" }}>
                 <div className="form-group">
                   <label className="cyber-label">CO-ORDINATOR 1 NAME</label>
-                  <input 
+                  <input
                     type="text"
                     placeholder="Coordinator Name"
                     value={editCoord1Name}
@@ -737,7 +938,7 @@ export default function AdminDashboard() {
                 </div>
                 <div className="form-group">
                   <label className="cyber-label">CO-ORDINATOR 1 PHONE NUMBER</label>
-                  <input 
+                  <input
                     type="text"
                     placeholder="Phone e.g. +91 99999 88888"
                     value={editCoord1Phone}
@@ -750,7 +951,7 @@ export default function AdminDashboard() {
               <div className="form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px", marginBottom: "30px" }}>
                 <div className="form-group">
                   <label className="cyber-label">CO-ORDINATOR 2 NAME</label>
-                  <input 
+                  <input
                     type="text"
                     placeholder="Coordinator Name"
                     value={editCoord2Name}
@@ -760,7 +961,7 @@ export default function AdminDashboard() {
                 </div>
                 <div className="form-group">
                   <label className="cyber-label">CO-ORDINATOR 2 PHONE NUMBER</label>
-                  <input 
+                  <input
                     type="text"
                     placeholder="Phone e.g. +91 99999 88888"
                     value={editCoord2Phone}
@@ -770,8 +971,8 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              <button 
-                type="submit" 
+              <button
+                type="submit"
                 disabled={updating}
                 className="btn-cyber btn-cyan save-btn"
                 style={{ width: "100%" }}
@@ -798,8 +999,8 @@ export default function AdminDashboard() {
             <div className="terminal-header" style={{ borderBottom: "1px solid rgba(255, 0, 127, 0.2)", paddingBottom: "10px", marginBottom: "20px" }}>
               <Terminal size={14} className="text-neon-pink" style={{ marginRight: "8px" }} />
               <span style={{ fontSize: "0.85rem", letterSpacing: "0.1em", fontWeight: "bold" }}>PARTICIPANT DETAIL PROFILE</span>
-              <button 
-                onClick={() => setViewingUser(null)} 
+              <button
+                onClick={() => setViewingUser(null)}
                 style={{ marginLeft: "auto", background: "none", border: "none", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center" }}
               >
                 <X size={16} className="text-neon-pink" />
@@ -830,7 +1031,7 @@ export default function AdminDashboard() {
                   <span style={{ fontSize: "0.7rem", color: "var(--text-muted)", display: "block", letterSpacing: "0.1em", marginBottom: "2px" }}>PHONE NUMBER</span>
                   <span style={{ fontSize: "0.95rem", color: "var(--neon-cyan)" }}>{viewingUser.phone}</span>
                 </div>
-                
+
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
                   <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid rgba(255, 255, 255, 0.05)", padding: "12px 15px", borderRadius: "4px" }}>
                     <span style={{ fontSize: "0.7rem", color: "var(--text-muted)", display: "block", letterSpacing: "0.1em", marginBottom: "2px" }}>DEPARTMENT / BRANCH</span>
@@ -841,6 +1042,114 @@ export default function AdminDashboard() {
                     <span style={{ fontSize: "0.95rem", color: "#fff" }}>{viewingUser.year ? `${viewingUser.year} Year` : "N/A"}</span>
                   </div>
                 </div>
+                {(() => {
+                  const viewingUserEvents = registrations.filter(r => r.userId === viewingUser.id).map(r => {
+                    const matchedEvent = events.find(e => e.id === r.eventId);
+                    return {
+                      eventId: r.eventId,
+                      title: matchedEvent ? matchedEvent.title : r.eventId,
+                      attended: r.attended,
+                      attendedAt: r.attendedAt,
+                      certificateUrl: r.certificateUrl || ""
+                    };
+                  });
+
+                  return (
+                    <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid rgba(255, 255, 255, 0.05)", padding: "12px 15px", borderRadius: "4px", marginTop: "12px" }}>
+                      <span style={{ fontSize: "0.7rem", color: "var(--text-muted)", display: "block", letterSpacing: "0.1em", marginBottom: "8px" }}>REGISTERED EVENTS & ATTENDANCE</span>
+                      {viewingUserEvents.length > 0 ? (
+                        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                          {viewingUserEvents.map(ev => (
+                            <div key={ev.eventId} style={{ display: "flex", flexDirection: "column", padding: "10px", background: "rgba(10, 5, 24, 0.4)", borderLeft: "3px solid var(--neon-cyan)", borderRadius: "2px" }}>
+                              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                                <div>
+                                  <span style={{ fontSize: "0.85rem", color: "#fff", fontWeight: "bold" }}>{ev.title}</span>
+                                  <div style={{ fontSize: "0.7rem" }}>
+                                    {ev.attended ? (
+                                      <span className="text-neon-cyan">✓ Attended ({new Date(ev.attendedAt).toLocaleTimeString()})</span>
+                                    ) : (
+                                      <span style={{ color: "var(--text-muted)" }}>Registered</span>
+                                    )}
+                                  </div>
+                                </div>
+                                <button
+                                  onClick={async (e) => {
+                                    e.stopPropagation();
+                                    if (confirm(`Remove event registration for ${ev.title}?`)) {
+                                      try {
+                                        const res = await fetch("/api/admin/registrations", {
+                                          method: "DELETE",
+                                          headers: { "Content-Type": "application/json" },
+                                          body: JSON.stringify({ userId: viewingUser.id, eventId: ev.eventId })
+                                        });
+                                        if (res.ok) {
+                                          setRegistrations(prev => prev.filter(r => !(r.userId === viewingUser.id && r.eventId === ev.eventId)));
+                                        } else {
+                                          alert("Failed to delete event registration.");
+                                        }
+                                      } catch (err) {
+                                        console.error("Delete registration err:", err);
+                                      }
+                                    }
+                                  }}
+                                  style={{ background: "none", border: "none", color: "var(--neon-pink)", cursor: "pointer", display: "flex", alignItems: "center", padding: "4px" }}
+                                  title="Delete Registration"
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </div>
+
+                              {/* Participation Certificate Input Block */}
+                              <div style={{ marginTop: "8px", display: "flex", gap: "6px", width: "100%" }}>
+                                <input 
+                                  type="text" 
+                                  placeholder="Certificate URL (PDF/Image link)" 
+                                  defaultValue={ev.certificateUrl || ""}
+                                  id={`cert-${viewingUser.id}-${ev.eventId}`}
+                                  style={{ flexGrow: 1, padding: "6px 8px", fontSize: "0.75rem", background: "rgba(0,0,0,0.4)", border: "1px solid rgba(255,255,255,0.1)", color: "#fff", borderRadius: "2px" }}
+                                />
+                                <button
+                                  onClick={async () => {
+                                    const val = document.getElementById(`cert-${viewingUser.id}-${ev.eventId}`).value;
+                                    if (!val) {
+                                      alert("Please enter a valid certificate link URL.");
+                                      return;
+                                    }
+                                    try {
+                                      const res = await fetch("/api/admin/registrations/certificate", {
+                                        method: "POST",
+                                        headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify({ userId: viewingUser.id, eventId: ev.eventId, certificateUrl: val })
+                                      });
+                                      if (res.ok) {
+                                        alert("Certificate saved and emailed successfully!");
+                                        setRegistrations(prev => prev.map(r => 
+                                          r.userId === viewingUser.id && r.eventId === ev.eventId 
+                                            ? { ...r, certificateUrl: val } 
+                                            : r
+                                        ));
+                                      } else {
+                                        alert("Failed to save certificate.");
+                                      }
+                                    } catch (err) {
+                                      console.error(err);
+                                    }
+                                  }}
+                                  className="btn-cyber btn-cyan"
+                                  style={{ fontSize: "0.7rem", padding: "4px 10px", height: "auto", minHeight: "26px", alignSelf: "center", cursor: "pointer" }}
+                                >
+                                  SAVE & EMAIL
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>No registered events.</span>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             </div>
 
@@ -864,16 +1173,16 @@ export default function AdminDashboard() {
                 <div style={{ flex: 1, minWidth: "220px" }}>
                   <label className="cyber-label">SCANNER FUNCTION</label>
                   <div style={{ display: "flex", gap: "10px", marginTop: "8px" }}>
-                    <button 
-                      type="button" 
+                    <button
+                      type="button"
                       onClick={() => { setScanMode("gate"); setScannedUser(null); setScanError(""); setScanSuccessMsg(""); }}
                       className={`btn-cyber ${scanMode === "gate" ? "btn-pink" : ""}`}
                       style={{ flex: 1, padding: "10px", fontSize: "0.8rem", textShadow: scanMode === "gate" ? "0 0 5px #fff" : "none" }}
                     >
                       Gate Entry
                     </button>
-                    <button 
-                      type="button" 
+                    <button
+                      type="button"
                       onClick={() => { setScanMode("event"); setScannedUser(null); setScanError(""); setScanSuccessMsg(""); }}
                       className={`btn-cyber ${scanMode === "event" ? "btn-cyan" : ""}`}
                       style={{ flex: 1, padding: "10px", fontSize: "0.8rem", textShadow: scanMode === "event" ? "0 0 5px #fff" : "none" }}
@@ -886,8 +1195,8 @@ export default function AdminDashboard() {
                 {scanMode === "event" && (
                   <div style={{ flex: 1, minWidth: "220px" }}>
                     <label className="cyber-label">SELECT TARGET SYMPOSIUM EVENT</label>
-                    <select 
-                      value={scanEventId} 
+                    <select
+                      value={scanEventId}
                       onChange={(e) => { setScanEventId(e.target.value); setScannedUser(null); setScanError(""); setScanSuccessMsg(""); }}
                       className="cyber-select"
                       style={{ marginTop: "8px", width: "100%" }}
@@ -905,9 +1214,9 @@ export default function AdminDashboard() {
                 {scannerActive ? (
                   <div style={{ width: "100%", maxWidth: "350px", display: "flex", flexDirection: "column", alignItems: "center" }}>
                     <div id="reader" style={{ width: "100%", overflow: "hidden", borderRadius: "8px", border: "1px solid var(--neon-pink)" }}></div>
-                    <button 
-                      onClick={() => setScannerActive(false)} 
-                      className="btn-cyber btn-pink" 
+                    <button
+                      onClick={() => setScannerActive(false)}
+                      className="btn-cyber btn-pink"
                       style={{ marginTop: "15px", padding: "8px 20px" }}
                     >
                       Disable Camera
@@ -918,8 +1227,8 @@ export default function AdminDashboard() {
                     <QrCode size={48} className="text-neon-cyan" style={{ marginBottom: "15px", animation: "pulse 2s infinite" }} />
                     <h3 style={{ marginBottom: "10px", fontSize: "1.1rem" }}>CAMERA TICKET SCANNER</h3>
                     <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", marginBottom: "15px" }}>Uses your device webcam to automatically read student passes.</p>
-                    <button 
-                      onClick={() => { setScannerActive(true); setScannedUser(null); setScanError(""); setScanSuccessMsg(""); }} 
+                    <button
+                      onClick={() => { setScannerActive(true); setScannedUser(null); setScanError(""); setScanSuccessMsg(""); }}
                       className="btn-cyber btn-cyan"
                       style={{ padding: "10px 24px" }}
                     >
@@ -933,9 +1242,9 @@ export default function AdminDashboard() {
               <div className="manual-lookup-section" style={{ borderTop: "1px solid rgba(255, 255, 255, 0.05)", paddingTop: "25px", marginBottom: "25px" }}>
                 <label className="cyber-label">MANUAL VERIFY (TICKET ID OR USER ID)</label>
                 <div style={{ display: "flex", gap: "10px", marginTop: "8px" }}>
-                  <input 
-                    type="text" 
-                    placeholder="Enter Ticket ID (e.g. 6A6CDAC897) or full User ID..." 
+                  <input
+                    type="text"
+                    placeholder="Enter Ticket ID (e.g. 6A6CDAC897) or full User ID..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="cyber-input"
@@ -946,7 +1255,7 @@ export default function AdminDashboard() {
                       }
                     }}
                   />
-                  <button 
+                  <button
                     onClick={() => searchQuery.trim() && handleVerifyScanResult(searchQuery.trim())}
                     disabled={verifyingScan || !searchQuery.trim()}
                     className="btn-cyber btn-cyan"
@@ -1052,19 +1361,19 @@ export default function AdminDashboard() {
                       <button
                         onClick={handleConfirmCheckIn}
                         disabled={
-                          submittingCheckIn || 
-                          !scannedRegs.some(r => r.eventId === scanEventId) || 
+                          submittingCheckIn ||
+                          !scannedRegs.some(r => r.eventId === scanEventId) ||
                           scannedRegs.find(r => r.eventId === scanEventId)?.attended
                         }
                         className="btn-cyber btn-cyan"
                         style={{ padding: "12px 30px" }}
                       >
-                        {submittingCheckIn 
-                          ? "PROCESSING..." 
-                          : !scannedRegs.some(r => r.eventId === scanEventId) 
-                            ? "DENIED: NOT REGISTERED" 
-                            : scannedRegs.find(r => r.eventId === scanEventId)?.attended 
-                              ? "ATTENDANCE RE-VERIFIED" 
+                        {submittingCheckIn
+                          ? "PROCESSING..."
+                          : !scannedRegs.some(r => r.eventId === scanEventId)
+                            ? "DENIED: NOT REGISTERED"
+                            : scannedRegs.find(r => r.eventId === scanEventId)?.attended
+                              ? "ATTENDANCE RE-VERIFIED"
                               : "CONFIRM EVENT ATTENDANCE"
                         }
                       </button>
@@ -1073,6 +1382,170 @@ export default function AdminDashboard() {
                 </div>
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB CONTENT: ATTENDANCE LOGS */}
+      {activeTab === "attendance" && (
+        <div className="tab-content">
+          <div className="cyber-card control-card">
+            <div className="selector-bar" style={{ display: "flex", gap: "20px", alignItems: "flex-end", flexWrap: "wrap", justifyContent: "space-between", marginBottom: "25px" }}>
+              <div className="select-wrapper" style={{ flex: 1, minWidth: "250px" }}>
+                <label className="cyber-label">Filter Attendance Database:</label>
+                <select
+                  value={attendanceFilter}
+                  onChange={(e) => setAttendanceFilter(e.target.value)}
+                  className="cyber-select"
+                  style={{ width: "100%" }}
+                >
+                  <option value="gate">MAIN VENUE GATE ENTRIES</option>
+                  <option value="all-events">ALL EVENTS (COMBINED ATTENDANCE)</option>
+                  {events.map((e) => (
+                    <option key={e.id} value={e.id}>{e.title} ({e.category})</option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                onClick={exportAttendanceToCSV}
+                className="btn-cyber btn-cyan export-btn"
+                style={{ height: "42px" }}
+              >
+                <Download size={16} />
+                <span>Export Attendance CSV</span>
+              </button>
+            </div>
+
+            {/* Quick stats for attendance */}
+            <div className="quick-stats" style={{ marginBottom: "25px" }}>
+              <div className="stat-pill">
+                <span className="lbl">CHECKED-IN COUNT:</span>
+                <span className="val text-neon-cyan">
+                  {attendanceFilter === "gate"
+                    ? usersList.filter(u => u.gateCheckedIn).length
+                    : registrations.filter(r => {
+                      if (!r.attended) return false;
+                      if (attendanceFilter === "all-events") return true;
+                      return r.eventId === attendanceFilter;
+                    }).length
+                  }
+                </span>
+              </div>
+              <div className="stat-pill">
+                <span className="lbl">LOG MODE:</span>
+                <span className="val" style={{ color: "var(--neon-pink)" }}>
+                  {attendanceFilter === "gate"
+                    ? "GATE ENTRANCE VERIFICATION"
+                    : attendanceFilter === "all-events"
+                      ? "ALL EVENTS COMBINED"
+                      : events.find(e => e.id === attendanceFilter)?.title?.toUpperCase()
+                  }
+                </span>
+              </div>
+            </div>
+
+            {/* Attendance Logs Table */}
+            {(() => {
+              let logs = [];
+              if (attendanceFilter === "gate") {
+                logs = usersList.filter(u => u.gateCheckedIn).map(u => ({
+                  id: u.id,
+                  userId: u.id,
+                  name: u.name,
+                  email: u.email,
+                  college: u.college,
+                  phone: u.phone,
+                  time: u.checkedInAt ? new Date(u.checkedInAt).toLocaleString() : "Yes"
+                }));
+              } else if (attendanceFilter === "all-events") {
+                const grouped = {};
+                registrations.filter(r => r.attended).forEach(r => {
+                  if (!r.user) return;
+                  const uId = r.userId;
+                  const matchedEvent = events.find(e => e.id === r.eventId);
+                  const eventTitle = matchedEvent ? matchedEvent.title : r.eventId;
+                  const timeStr = r.attendedAt ? new Date(r.attendedAt).toLocaleString() : "Yes";
+
+                  if (!grouped[uId]) {
+                    grouped[uId] = {
+                      id: uId,
+                      userId: uId,
+                      name: r.user.name,
+                      email: r.user.email,
+                      college: r.user.college,
+                      phone: r.user.phone,
+                      attendedEvents: [{ title: eventTitle, time: timeStr }]
+                    };
+                  } else {
+                    grouped[uId].attendedEvents.push({ title: eventTitle, time: timeStr });
+                  }
+                });
+                logs = Object.values(grouped);
+              } else {
+                logs = registrations.filter(r => r.attended && r.eventId === attendanceFilter).map(r => {
+                  const u = r.user || {};
+                  const ev = events.find(e => e.id === r.eventId) || {};
+                  return {
+                    id: r.id,
+                    userId: r.userId,
+                    name: u.name || "Unknown",
+                    email: u.email || "",
+                    college: u.college || "",
+                    phone: u.phone || "",
+                    eventName: ev.title || r.eventId,
+                    time: r.attendedAt ? new Date(r.attendedAt).toLocaleString() : "Yes"
+                  };
+                });
+              }
+
+              return logs.length > 0 ? (
+                <div className="table-wrapper">
+                  <table className="cyber-table">
+                    <thead>
+                      <tr>
+                        <th>S.NO</th>
+                        <th>PARTICIPANT NAME (CLICK ROW TO VIEW PROFILE)</th>
+                        {attendanceFilter !== "all-events" && attendanceFilter !== "gate" && <th>ATTENDED EVENT</th>}
+                        <th>EMAIL ADDRESS</th>
+                        <th>COLLEGE</th>
+                        <th>PHONE NUMBER</th>
+                        {attendanceFilter !== "all-events" && <th>CHECK-IN TIMESTAMP</th>}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {logs.map((log, index) => (
+                        <tr key={log.id} className="clickable-row" onClick={() => {
+                          const profileUser = usersList.find(u => u.id === log.userId) || log;
+                          setViewingUser(profileUser);
+                        }}>
+                          <td>{index + 1}</td>
+                          <td className="text-neon-pink" style={{ fontWeight: "bold" }}>{log.name}</td>
+
+                          {attendanceFilter !== "all-events" && attendanceFilter !== "gate" && (
+                            <td className="text-neon-cyan" style={{ fontWeight: "bold" }}>{log.eventName}</td>
+                          )}
+
+                          <td>{log.email}</td>
+                          <td>{log.college}</td>
+                          <td>{log.phone}</td>
+
+                          {attendanceFilter !== "all-events" && (
+                            <td className="text-neon-yellow">{log.time}</td>
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="empty-table-state" style={{ padding: "40px 0" }}>
+                  <ShieldAlert size={36} className="text-neon-pink" style={{ opacity: 0.5 }} />
+                  <h3>NO ATTENDANCE RECORDS FOUND</h3>
+                  <p>Students have not scanned or manually checked in under this criteria yet.</p>
+                </div>
+              );
+            })()}
           </div>
         </div>
       )}
@@ -1102,6 +1575,13 @@ export default function AdminDashboard() {
           background: rgba(255, 0, 127, 0.2);
           box-shadow: 0 0 8px rgba(255, 0, 127, 0.5);
           transform: scale(1.1);
+        }
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        .spin-animation {
+          animation: spin 1s linear infinite;
         }
         .modal-overlay {
           position: fixed;

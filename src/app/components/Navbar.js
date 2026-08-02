@@ -11,10 +11,10 @@ export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
 
-  // Load user from localStorage on mount & listen to state changes
+  // Load user from sessionStorage on mount & listen to state changes
   useEffect(() => {
     const checkUser = () => {
-      const stored = localStorage.getItem("voltx_user");
+      const stored = sessionStorage.getItem("voltx_user");
       if (stored) {
         try {
           setUser(JSON.parse(stored));
@@ -28,13 +28,30 @@ export default function Navbar() {
 
     checkUser();
 
-    // Check for user login/logout custom events
+    // Check for user login/logout custom events within the same tab
     window.addEventListener("voltx_auth_change", checkUser);
-    return () => window.removeEventListener("voltx_auth_change", checkUser);
+    return () => {
+      window.removeEventListener("voltx_auth_change", checkUser);
+    };
   }, []);
 
+  // Sync user state on pathname change to handle redirects correctly
+  useEffect(() => {
+    const checkUser = () => {
+      const stored = sessionStorage.getItem("voltx_user");
+      if (stored) {
+        try {
+          setUser(JSON.parse(stored));
+        } catch (e) {}
+      } else {
+        setUser(null);
+      }
+    };
+    checkUser();
+  }, [pathname]);
+
   const handleLogout = async () => {
-    localStorage.removeItem("voltx_user");
+    sessionStorage.removeItem("voltx_user");
 
     // Call API logout
     await fetch("/api/auth/logout", { method: "POST" });

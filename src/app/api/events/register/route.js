@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { getRegistrations, saveRegistration, deleteRegistration, getUsers } from "@/lib/db";
+import { getRegistrations, saveRegistration, deleteRegistration, getUsers, getDbEvents } from "@/lib/db";
+import { sendEventConfirmationEmail } from "@/lib/email";
 
 // Fetch user registrations
 export async function GET(request) {
@@ -16,11 +17,13 @@ export async function GET(request) {
       getUsers()
     ]);
     
-    const userRegs = allRegs.filter(r => r.userId === userId).map(r => r.eventId);
+    const matchedRegs = allRegs.filter(r => r.userId === userId);
+    const userRegs = matchedRegs.map(r => r.eventId);
     const userProfile = users.find(u => u.id === userId);
 
     return NextResponse.json({ 
       registrations: userRegs,
+      registrationsDetails: matchedRegs,
       user: userProfile ? {
         id: userProfile.id,
         name: userProfile.name,
@@ -55,6 +58,22 @@ export async function POST(request) {
     }
 
     const saved = await saveRegistration(userId, eventId);
+
+    // Dispatch email to student with event details
+    try {
+      const [users, dbEvents] = await Promise.all([
+        getUsers(),
+        getDbEvents()
+      ]);
+      const matchedUser = users.find(u => u.id === userId);
+      const matchedEvent = dbEvents.find(e => e.id === eventId);
+      if (matchedUser && matchedEvent) {
+        await sendEventConfirmationEmail(matchedUser.email, matchedUser.name, matchedEvent);
+      }
+    } catch (e) {
+      console.error("Event confirmation email dispatch failed:", e);
+    }
+
     return NextResponse.json({ registration: saved }, { status: 201 });
   } catch (err) {
     console.error("Register event API error:", err);
