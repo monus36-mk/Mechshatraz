@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { Menu, X, LogOut, User, Trophy, Calendar, Terminal } from "lucide-react";
+import { Menu, X, LogOut, User, Trophy, Calendar, Terminal, Home } from "lucide-react";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -63,6 +63,7 @@ export default function Navbar() {
   };
 
   const navLinks = [
+    { name: "Home", href: "/", icon: Home },
     { name: "Events", href: "/events", icon: Calendar },
     { name: "Results", href: "/results", icon: Trophy },
   ];
@@ -83,6 +84,18 @@ export default function Navbar() {
           {navLinks.map((link) => {
             const Icon = link.icon;
             const isActive = pathname === link.href;
+            if (link.href === "/") {
+              return (
+                <a
+                  key={link.name}
+                  href={link.href}
+                  className={`nav-link ${isActive ? "active" : ""}`}
+                >
+                  <Icon size={16} />
+                  <span>{link.name}</span>
+                </a>
+              );
+            }
             return (
               <Link
                 key={link.name}
@@ -139,6 +152,19 @@ export default function Navbar() {
           <div className="mobile-links">
             {navLinks.map((link) => {
               const Icon = link.icon;
+              if (link.href === "/") {
+                return (
+                  <a
+                    key={link.name}
+                    href={link.href}
+                    className={`mobile-link ${pathname === link.href ? "active" : ""}`}
+                    onClick={() => setIsOpen(false)}
+                  >
+                    <Icon size={20} />
+                    <span>{link.name}</span>
+                  </a>
+                );
+              }
               return (
                 <Link
                   key={link.name}

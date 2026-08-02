@@ -158,11 +158,16 @@ function EventsContent() {
 
       {/* EVENTS GRID */}
       {eventsLoading ? (
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "100px 0", gap: "15px" }}>
-          <div className="preloader-logo text-neon-cyan" style={{ fontSize: "1.2rem", letterSpacing: "2px", fontWeight: "bold" }}>
-            INITIALIZING EVENTS DATABASE...
-          </div>
-          <span style={{ fontSize: "0.85rem", color: "var(--text-muted)", letterSpacing: "1px" }}>Connecting to VoltX security nodes...</span>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "120px 0", gap: "12px" }}>
+          <div style={{
+            width: "36px",
+            height: "36px",
+            border: "3px solid rgba(0, 243, 255, 0.1)",
+            borderTop: "3px solid var(--neon-cyan)",
+            borderRadius: "50%",
+            animation: "spin 0.8s linear infinite"
+          }}></div>
+          <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", letterSpacing: "2px", fontWeight: "bold", textTransform: "uppercase" }}>LOADING...</span>
         </div>
       ) : filteredEvents.length > 0 ? (
         <div className="cyber-grid events-grid">
