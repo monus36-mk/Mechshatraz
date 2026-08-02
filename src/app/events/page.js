@@ -16,6 +16,7 @@ function EventsContent() {
   const [regLoading, setRegLoading] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
   const [dbEvents, setDbEvents] = useState([]);
+  const [eventsLoading, setEventsLoading] = useState(true);
 
   // Check if current date is past September 5th, 2026 deadline
   const isRegistrationClosed = new Date() > new Date("2026-09-05T23:59:59");
@@ -31,6 +32,8 @@ function EventsContent() {
         }
       } catch (err) {
         console.error("Failed to fetch events from DB:", err);
+      } finally {
+        setEventsLoading(false);
       }
     };
     fetchEvents();
@@ -154,7 +157,14 @@ function EventsContent() {
       </div>
 
       {/* EVENTS GRID */}
-      {filteredEvents.length > 0 ? (
+      {eventsLoading ? (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "100px 0", gap: "15px" }}>
+          <div className="preloader-logo text-neon-cyan" style={{ fontSize: "1.2rem", letterSpacing: "2px", fontWeight: "bold" }}>
+            INITIALIZING EVENTS DATABASE...
+          </div>
+          <span style={{ fontSize: "0.85rem", color: "var(--text-muted)", letterSpacing: "1px" }}>Connecting to VoltX security nodes...</span>
+        </div>
+      ) : filteredEvents.length > 0 ? (
         <div className="cyber-grid events-grid">
           {filteredEvents.map((event) => {
             const isRegistered = registeredEvents.includes(event.id);

@@ -71,12 +71,12 @@ export default function Navbar() {
     <nav className="navbar-container">
       <div className="navbar-content">
         {/* LOGO */}
-        <Link href="/" className="logo-container">
+        <a href="/" className="logo-container" style={{ textDecoration: "none" }}>
           <Terminal className="logo-icon text-neon-pink" size={24} />
           <span className="logo-text glitch-text" data-text="VOLTX '26">
             VOLTX <span className="text-neon-pink">'26</span>
           </span>
-        </Link>
+        </a>
 
         {/* DESKTOP MENU */}
         <div className="desktop-menu">
