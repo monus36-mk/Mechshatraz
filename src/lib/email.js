@@ -158,7 +158,7 @@ const getEmailWrapper = (title, contentHtml) => `
     </div>
     <div class="footer">
       <p>VoltX 2026 • National Level Technical Symposium</p>
-      <p>Need support? Contact organizers via <a href="https://wa.me/918973667957">WhatsApp</a></p>
+      <p>Need support? Contact organizers via <a href="https://wa.me/918973667957" target="_blank" style="color: #00f3ff; text-decoration: none;">WhatsApp</a></p>
     </div>
   </div>
 </body>
@@ -186,7 +186,7 @@ export async function sendWelcomeEmail(toEmail, toName, ticketId) {
     <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">You can access your personalized student dashboard at any time to view your entry QR code, register for specific technical/non-technical events, and track live standings.</p>
     
     <div style="text-align: center;">
-      <a href="${passUrl}" class="btn" style="color: #000000 !important; background-color: #00f3ff; text-decoration: none; display: inline-block; padding: 12px 30px; font-weight: bold; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 10px rgba(0, 243, 255, 0.4);">Access Student Dashboard</a>
+      <a href="${passUrl}" target="_blank" class="btn" style="color: #000000 !important; background-color: #00f3ff; text-decoration: none; display: inline-block; padding: 12px 30px; font-weight: bold; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 10px rgba(0, 243, 255, 0.4);">Access Student Dashboard</a>
     </div>
     `
   );
@@ -258,7 +258,7 @@ export async function sendEventConfirmationEmail(toEmail, toName, event) {
     <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">Please arrive at the venue at least 15 minutes before the start time. You will need to show your entry pass QR code to the coordinators at the venue entrance to record your attendance.</p>
     
     <div style="text-align: center;">
-      <a href="${passUrl}" class="btn" style="color: #000000 !important; background-color: #ff007f; text-decoration: none; display: inline-block; padding: 12px 30px; font-weight: bold; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 10px rgba(255, 0, 127, 0.4);">View Digital Pass QR</a>
+      <a href="${passUrl}" target="_blank" class="btn" style="color: #000000 !important; background-color: #ff007f; text-decoration: none; display: inline-block; padding: 12px 30px; font-weight: bold; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 10px rgba(255, 0, 127, 0.4);">View Digital Pass QR</a>
     </div>
     `
   );
@@ -299,7 +299,7 @@ export async function sendCertificateEmail(toEmail, toName, eventTitle, certific
     <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">We are pleased to inform you that your official Certificate of Participation has been issued by the symposium committee and is now ready for download:</p>
     
     <div style="text-align: center; margin: 30px 0;">
-      <a href="${certificateUrl}" class="btn" style="color: #000000 !important; background-color: #00f3ff; text-decoration: none; display: inline-block; padding: 12px 30px; font-weight: bold; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 10px rgba(0, 243, 255, 0.4);">Download Certificate</a>
+      <a href="${certificateUrl}" target="_blank" class="btn" style="color: #000000 !important; background-color: #00f3ff; text-decoration: none; display: inline-block; padding: 12px 30px; font-weight: bold; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 10px rgba(0, 243, 255, 0.4);">Download Certificate</a>
     </div>
 
     <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">You can also log in to your student dashboard at any time to view and download all your certificates manually.</p>
@@ -358,7 +358,7 @@ export async function sendResultsDeclaredEmail(toEmail, toName, eventTitle, winn
 
     <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">Congratulations to the winners! You can check the complete event scoreboard and other standings by visiting the results standings page:</p>
     <div style="text-align: center; margin-top: 20px;">
-      <a href="http://localhost:3000/results" class="btn" style="color: #000000 !important; background-color: #ff007f; text-decoration: none; display: inline-block; padding: 12px 30px; font-weight: bold; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 10px rgba(255, 0, 127, 0.4);">View Scoreboard</a>
+      <a href="http://localhost:3000/results" target="_blank" class="btn" style="color: #000000 !important; background-color: #ff007f; text-decoration: none; display: inline-block; padding: 12px 30px; font-weight: bold; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 10px rgba(255, 0, 127, 0.4);">View Scoreboard</a>
     </div>
     `
   );

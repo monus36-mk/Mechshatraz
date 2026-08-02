@@ -2,11 +2,13 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Terminal, Award, Users, Trophy, ChevronRight, Zap, Calendar, Clock } from "lucide-react";
 import ElectricCanvas from "./components/ElectricCanvas";
 import ConfettiPopper from "./components/ConfettiPopper";
 
 export default function Home() {
+  const router = useRouter();
   const [timeLeft, setTimeLeft] = useState({
     days: "00",
     hours: "00",
@@ -30,19 +32,19 @@ export default function Home() {
     }
   }, []);
 
-  // Preloader logic
+  // Preloader logic (0.7s sweet spot boot animation)
   useEffect(() => {
     const interval = setInterval(() => {
       setLoadingProgress((prev) => {
         if (prev >= 100) {
           clearInterval(interval);
-          setTimeout(() => setShowPreloader(false), 250);
+          setTimeout(() => setShowPreloader(false), 150);
           return 100;
         }
-        const step = Math.floor(Math.random() * 15) + 5;
+        const step = Math.floor(Math.random() * 10) + 8; // 8% - 18% steps
         return Math.min(prev + step, 100);
       });
-    }, 120);
+    }, 75); // 75ms ticks
 
     return () => clearInterval(interval);
   }, []);
@@ -81,6 +83,8 @@ export default function Home() {
     { label: "Symposium Events", value: "11", icon: Trophy, color: "text-neon-pink" },
     { label: "Active Participants", value: "1000+", icon: Users, color: "text-neon-cyan" }
   ];
+
+
 
   if (showPreloader) {
     return (

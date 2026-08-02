@@ -75,9 +75,9 @@ export default function RootLayout({ children }) {
                   </svg>
                   <span>Enquire via WhatsApp</span>
                 </a>
-              </div>
             </div>
-          </footer>
+          </div>
+        </footer>
         </div>
       </body>
     </html>
