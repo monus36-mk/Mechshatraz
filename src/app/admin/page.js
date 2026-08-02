@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Terminal, Users, Award, Download, Check, Save, ShieldAlert, Edit, X } from "lucide-react";
+import { Terminal, Users, Award, Download, Check, Save, ShieldAlert, Edit, X, Trash2, QrCode } from "lucide-react";
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -40,6 +40,18 @@ export default function AdminDashboard() {
   const [editCoord1Phone, setEditCoord1Phone] = useState("");
   const [editCoord2Name, setEditCoord2Name] = useState("");
   const [editCoord2Phone, setEditCoord2Phone] = useState("");
+
+  // Entry Scan state
+  const [scanMode, setScanMode] = useState("gate"); // "gate" or "event"
+  const [scanEventId, setScanEventId] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [scannerActive, setScannerActive] = useState(false);
+  const [scannedUser, setScannedUser] = useState(null);
+  const [scannedRegs, setScannedRegs] = useState([]);
+  const [scanError, setScanError] = useState("");
+  const [scanSuccessMsg, setScanSuccessMsg] = useState("");
+  const [verifyingScan, setVerifyingScan] = useState(false);
+  const [submittingCheckIn, setSubmittingCheckIn] = useState(false);
 
   // Sync edit form fields when selecting a different event to edit
   const handleSelectEditEvent = (eventId, currentEvents = events) => {
@@ -103,6 +115,7 @@ export default function AdminDashboard() {
         if (fetchedEvents.length > 0) {
           setSelectedEventId(fetchedEvents[0].id);
           setWinnerEventId(fetchedEvents[0].id);
+          setScanEventId(fetchedEvents[0].id);
           handleSelectEditEvent(fetchedEvents[0].id, fetchedEvents);
         }
 
@@ -138,6 +151,148 @@ export default function AdminDashboard() {
       setWinner3rd("");
     }
   }, [winnerEventId, results]);
+
+  const handleDeleteParticipant = async (userId) => {
+    if (!confirm("Are you sure you want to delete this participant's event registration?")) {
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/admin/registrations?userId=${userId}&eventId=${selectedEventId}`, {
+        method: "DELETE"
+      });
+
+      if (res.ok) {
+        // Refresh local registrations state
+        setRegistrations(prev => prev.filter(r => !(r.userId === userId && r.eventId === selectedEventId)));
+      } else {
+        alert("Failed to delete participant registration.");
+      }
+    } catch (err) {
+      console.error("Error deleting registration:", err);
+      alert("An error occurred while deleting registration.");
+    }
+  };
+
+  const handleVerifyScanResult = async (scannedId) => {
+    if (!scannedId) return;
+    setVerifyingScan(true);
+    setScanError("");
+    setScanSuccessMsg("");
+    setScannedUser(null);
+    setScannedRegs([]);
+
+    try {
+      const res = await fetch(`/api/admin/checkin?userId=${encodeURIComponent(scannedId)}`);
+      const data = await res.json();
+
+      if (res.ok) {
+        setScannedUser(data.user);
+        setScannedRegs(data.registrations || []);
+        
+        // Custom validations based on mode
+        if (scanMode === "gate") {
+          if (data.user.gateCheckedIn) {
+            setScanError(`ATTENTION: This ticket was already checked in at the gate on ${new Date(data.user.checkedInAt).toLocaleString()}`);
+          }
+        } else {
+          // Event Mode: check if registered
+          const isRegistered = (data.registrations || []).some(r => r.eventId === scanEventId);
+          if (!isRegistered) {
+            setScanError("ACCESS DENIED: Participant is NOT registered for this specific event.");
+          } else {
+            const eventReg = (data.registrations || []).find(r => r.eventId === scanEventId);
+            if (eventReg?.attended) {
+              setScanError(`ATTENTION: Attendance was already recorded for this event on ${new Date(eventReg.attendedAt).toLocaleString()}`);
+            }
+          }
+        }
+      } else {
+        setScanError(data.error || "Verification failed. Invalid Ticket ID.");
+      }
+    } catch (err) {
+      console.error("Scan verification error:", err);
+      setScanError("Network failure. Unable to verify ticket.");
+    } finally {
+      setVerifyingScan(false);
+    }
+  };
+
+  const handleConfirmCheckIn = async () => {
+    if (!scannedUser) return;
+    setSubmittingCheckIn(true);
+    setScanError("");
+    setScanSuccessMsg("");
+
+    try {
+      const res = await fetch("/api/admin/checkin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: scannedUser.id,
+          eventId: scanMode === "event" ? scanEventId : undefined
+        })
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        if (scanMode === "gate") {
+          setScanSuccessMsg(`GATE CHECK-IN CONFIRMED FOR ${scannedUser.name.toUpperCase()}!`);
+          setScannedUser(prev => ({ ...prev, gateCheckedIn: true, checkedInAt: data.checkedInAt }));
+        } else {
+          setScanSuccessMsg(`EVENT ATTENDANCE RECORDED FOR ${scannedUser.name.toUpperCase()}!`);
+          setScannedRegs(prev => prev.map(r => r.eventId === scanEventId ? { ...r, attended: true, attendedAt: data.attendedAt } : r));
+        }
+      } else {
+        setScanError(data.error || "Failed to commit check-in status.");
+      }
+    } catch (err) {
+      console.error("Confirm check-in error:", err);
+      setScanError("Failed to save check-in. Network error.");
+    } finally {
+      setSubmittingCheckIn(false);
+    }
+  };
+
+  // Scanner dynamic loader
+  useEffect(() => {
+    if (activeTab !== "scan" || !scannerActive) return;
+
+    let scanner = null;
+    
+    import("html5-qrcode")
+      .then(({ Html5QrcodeScanner }) => {
+        scanner = new Html5QrcodeScanner(
+          "reader",
+          { 
+            fps: 10, 
+            qrbox: { width: 250, height: 250 },
+            aspectRatio: 1.0
+          },
+          false
+        );
+
+        scanner.render(
+          (decodedText) => {
+            handleVerifyScanResult(decodedText);
+            setScannerActive(false);
+          },
+          (error) => {
+            // silent catch scanning loops
+          }
+        );
+      })
+      .catch(err => {
+        console.error("Failed to load html5-qrcode dynamically:", err);
+        setScanError("Failed to initialize camera scanner.");
+      });
+
+    return () => {
+      if (scanner) {
+        scanner.clear().catch(err => console.error("Scanner clean error:", err));
+      }
+    };
+  }, [activeTab, scannerActive, scanMode, scanEventId]);
 
   const handleUpdateWinners = async (e) => {
     e.preventDefault();
@@ -304,6 +459,19 @@ export default function AdminDashboard() {
           <Edit size={16} />
           <span>MANAGE EVENTS</span>
         </button>
+        <button 
+          className={`admin-tab ${activeTab === "scan" ? "active" : ""}`}
+          onClick={() => {
+            setActiveTab("scan");
+            setScannerActive(false);
+            setScannedUser(null);
+            setScanError("");
+            setScanSuccessMsg("");
+          }}
+        >
+          <QrCode size={16} />
+          <span>ENTRY SCAN</span>
+        </button>
       </div>
 
       {/* TAB CONTENT: REGISTRATIONS */}
@@ -359,6 +527,7 @@ export default function AdminDashboard() {
                       <th>EMAIL ADDRESS</th>
                       <th>COLLEGE</th>
                       <th>PHONE NUMBER</th>
+                      <th style={{ textAlign: "center" }}>ACTION</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -375,6 +544,18 @@ export default function AdminDashboard() {
                         <td>{pUser.email}</td>
                         <td>{pUser.college}</td>
                         <td>{pUser.phone}</td>
+                        <td style={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteParticipant(pUser.id);
+                            }}
+                            className="btn-delete"
+                            title="Delete Registration"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -667,6 +848,232 @@ export default function AdminDashboard() {
         </div>
       )}
 
+      {/* TAB CONTENT: ENTRY SCAN */}
+      {activeTab === "scan" && (
+        <div className="tab-content">
+          <div className="dashboard-grid" style={{ display: "grid", gridTemplateColumns: "1fr", gap: "25px" }}>
+            <div className="cyber-card control-card" style={{ maxWidth: "800px", margin: "0 auto", width: "100%" }}>
+              <h2 className="card-title text-neon-pink">Terminal Entry Check & Attendance</h2>
+              <p className="card-subtitle">Scan student entry pass QR codes or verify manually to grant entry status.</p>
+
+              {/* Mode Selection */}
+              <div className="scan-mode-selectors" style={{ display: "flex", gap: "15px", marginBottom: "25px", flexWrap: "wrap" }}>
+                <div style={{ flex: 1, minWidth: "220px" }}>
+                  <label className="cyber-label">SCANNER FUNCTION</label>
+                  <div style={{ display: "flex", gap: "10px", marginTop: "8px" }}>
+                    <button 
+                      type="button" 
+                      onClick={() => { setScanMode("gate"); setScannedUser(null); setScanError(""); setScanSuccessMsg(""); }}
+                      className={`btn-cyber ${scanMode === "gate" ? "btn-pink" : ""}`}
+                      style={{ flex: 1, padding: "10px", fontSize: "0.8rem", textShadow: scanMode === "gate" ? "0 0 5px #fff" : "none" }}
+                    >
+                      Gate Entry
+                    </button>
+                    <button 
+                      type="button" 
+                      onClick={() => { setScanMode("event"); setScannedUser(null); setScanError(""); setScanSuccessMsg(""); }}
+                      className={`btn-cyber ${scanMode === "event" ? "btn-cyan" : ""}`}
+                      style={{ flex: 1, padding: "10px", fontSize: "0.8rem", textShadow: scanMode === "event" ? "0 0 5px #fff" : "none" }}
+                    >
+                      Event Attendance
+                    </button>
+                  </div>
+                </div>
+
+                {scanMode === "event" && (
+                  <div style={{ flex: 1, minWidth: "220px" }}>
+                    <label className="cyber-label">SELECT TARGET SYMPOSIUM EVENT</label>
+                    <select 
+                      value={scanEventId} 
+                      onChange={(e) => { setScanEventId(e.target.value); setScannedUser(null); setScanError(""); setScanSuccessMsg(""); }}
+                      className="cyber-select"
+                      style={{ marginTop: "8px", width: "100%" }}
+                    >
+                      {events.map((e) => (
+                        <option key={e.id} value={e.id}>{e.title} ({e.category})</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              {/* Camera Scanner View */}
+              <div className="scanner-camera-section" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", border: "1px dashed rgba(185, 47, 252, 0.3)", borderRadius: "8px", padding: "20px", background: "rgba(10, 5, 24, 0.4)", marginBottom: "25px", minHeight: "220px" }}>
+                {scannerActive ? (
+                  <div style={{ width: "100%", maxWidth: "350px", display: "flex", flexDirection: "column", alignItems: "center" }}>
+                    <div id="reader" style={{ width: "100%", overflow: "hidden", borderRadius: "8px", border: "1px solid var(--neon-pink)" }}></div>
+                    <button 
+                      onClick={() => setScannerActive(false)} 
+                      className="btn-cyber btn-pink" 
+                      style={{ marginTop: "15px", padding: "8px 20px" }}
+                    >
+                      Disable Camera
+                    </button>
+                  </div>
+                ) : (
+                  <div style={{ textAlign: "center" }}>
+                    <QrCode size={48} className="text-neon-cyan" style={{ marginBottom: "15px", animation: "pulse 2s infinite" }} />
+                    <h3 style={{ marginBottom: "10px", fontSize: "1.1rem" }}>CAMERA TICKET SCANNER</h3>
+                    <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", marginBottom: "15px" }}>Uses your device webcam to automatically read student passes.</p>
+                    <button 
+                      onClick={() => { setScannerActive(true); setScannedUser(null); setScanError(""); setScanSuccessMsg(""); }} 
+                      className="btn-cyber btn-cyan"
+                      style={{ padding: "10px 24px" }}
+                    >
+                      Initialize Camera
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Manual Lookup */}
+              <div className="manual-lookup-section" style={{ borderTop: "1px solid rgba(255, 255, 255, 0.05)", paddingTop: "25px", marginBottom: "25px" }}>
+                <label className="cyber-label">MANUAL VERIFY (TICKET ID OR USER ID)</label>
+                <div style={{ display: "flex", gap: "10px", marginTop: "8px" }}>
+                  <input 
+                    type="text" 
+                    placeholder="Enter Ticket ID (e.g. 6A6CDAC897) or full User ID..." 
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="cyber-input"
+                    style={{ flex: 1 }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && searchQuery.trim()) {
+                        handleVerifyScanResult(searchQuery.trim());
+                      }
+                    }}
+                  />
+                  <button 
+                    onClick={() => searchQuery.trim() && handleVerifyScanResult(searchQuery.trim())}
+                    disabled={verifyingScan || !searchQuery.trim()}
+                    className="btn-cyber btn-cyan"
+                    style={{ padding: "0 24px" }}
+                  >
+                    {verifyingScan ? "VERIFYING..." : "VERIFY"}
+                  </button>
+                </div>
+              </div>
+
+              {/* Result Notifications */}
+              {scanError && (
+                <div className="status-notice text-neon-pink" style={{ background: "rgba(255, 0, 127, 0.08)", borderColor: "var(--neon-pink)", display: "flex", gap: "10px", padding: "15px", border: "1px solid", borderRadius: "4px", marginBottom: "25px" }}>
+                  <ShieldAlert size={20} />
+                  <div>
+                    <h4 style={{ fontWeight: "bold", marginBottom: "4px" }}>ALERT STATUS DETECTED</h4>
+                    <p style={{ fontSize: "0.85rem" }}>{scanError}</p>
+                  </div>
+                </div>
+              )}
+
+              {scanSuccessMsg && (
+                <div className="status-notice text-neon-cyan" style={{ background: "rgba(0, 243, 255, 0.08)", borderColor: "var(--neon-cyan)", display: "flex", gap: "10px", padding: "15px", border: "1px solid", borderRadius: "4px", marginBottom: "25px" }}>
+                  <Check size={20} />
+                  <div>
+                    <h4 style={{ fontWeight: "bold", marginBottom: "4px" }}>ACTION SECURED</h4>
+                    <p style={{ fontSize: "0.85rem" }}>{scanSuccessMsg}</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Scanned User Profile Summary */}
+              {scannedUser && (
+                <div className="scanned-user-profile" style={{ border: "1px solid rgba(185, 47, 252, 0.3)", borderRadius: "8px", padding: "20px", background: "rgba(10, 5, 24, 0.6)" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "15px", borderBottom: "1px solid rgba(255, 255, 255, 0.05)", paddingBottom: "15px", marginBottom: "15px" }}>
+                    <div>
+                      <span className="cyber-badge badge-tech" style={{ marginBottom: "5px" }}>VALID PARTICIPANT</span>
+                      <h3 style={{ fontSize: "1.4rem", fontWeight: "bold", color: "#fff" }}>{scannedUser.name}</h3>
+                      <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem" }}>{scannedUser.college} • {scannedUser.phone}</p>
+                    </div>
+                    <div style={{ textAlign: "right" }}>
+                      <span className="cyber-label">TICKET ID</span>
+                      <code style={{ display: "block", color: "var(--neon-purple)", fontWeight: "bold", fontSize: "1.1rem" }}>{scannedUser.id.substring(0, 10).toUpperCase()}</code>
+                    </div>
+                  </div>
+
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px", flexWrap: "wrap", marginBottom: "20px" }}>
+                    <div>
+                      <span className="cyber-label">GATE STATUS</span>
+                      <div style={{ marginTop: "5px" }}>
+                        {scannedUser.gateCheckedIn ? (
+                          <span className="text-neon-cyan" style={{ fontWeight: "bold" }}>✓ CHECKED IN ({new Date(scannedUser.checkedInAt).toLocaleTimeString()})</span>
+                        ) : (
+                          <span className="text-neon-pink" style={{ fontWeight: "bold" }}>✗ NOT CHECKED IN</span>
+                        )}
+                      </div>
+                    </div>
+                    <div>
+                      <span className="cyber-label">DEPARTMENT / YEAR</span>
+                      <div style={{ marginTop: "5px", color: "#fff", fontSize: "0.9rem" }}>
+                        {scannedUser.department || "N/A"} • {scannedUser.year ? `${scannedUser.year} Year` : "N/A"}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ marginBottom: "25px" }}>
+                    <span className="cyber-label">REGISTERED EVENTS</span>
+                    {scannedRegs.length > 0 ? (
+                      <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "8px" }}>
+                        {scannedRegs.map(r => {
+                          const eventDetail = events.find(e => e.id === r.eventId);
+                          return (
+                            <div key={r.eventId} style={{ display: "flex", justifyContent: "space-between", padding: "8px 12px", background: "rgba(255, 255, 255, 0.02)", borderLeft: `3px solid ${eventDetail?.color || "var(--neon-purple)"}`, borderRadius: "4px" }}>
+                              <span style={{ fontWeight: "bold", fontSize: "0.85rem" }}>{eventDetail?.title || r.eventId}</span>
+                              <span style={{ fontSize: "0.75rem" }}>
+                                {r.attended ? (
+                                  <span className="text-neon-cyan">✓ Attended ({new Date(r.attendedAt).toLocaleTimeString()})</span>
+                                ) : (
+                                  <span className="text-neon-yellow">Registered</span>
+                                )}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p style={{ color: "var(--text-muted)", fontSize: "0.85rem", marginTop: "5px" }}>No registered events found for this student.</p>
+                    )}
+                  </div>
+
+                  {/* Submission Action */}
+                  <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                    {scanMode === "gate" ? (
+                      <button
+                        onClick={handleConfirmCheckIn}
+                        disabled={submittingCheckIn || scannedUser.gateCheckedIn}
+                        className="btn-cyber btn-pink"
+                        style={{ padding: "12px 30px" }}
+                      >
+                        {submittingCheckIn ? "PROCESSING..." : scannedUser.gateCheckedIn ? "GATE ACCESS COMMITTED" : "CONFIRM VENUE ENTRY"}
+                      </button>
+                    ) : (
+                      <button
+                        onClick={handleConfirmCheckIn}
+                        disabled={
+                          submittingCheckIn || 
+                          !scannedRegs.some(r => r.eventId === scanEventId) || 
+                          scannedRegs.find(r => r.eventId === scanEventId)?.attended
+                        }
+                        className="btn-cyber btn-cyan"
+                        style={{ padding: "12px 30px" }}
+                      >
+                        {submittingCheckIn 
+                          ? "PROCESSING..." 
+                          : !scannedRegs.some(r => r.eventId === scanEventId) 
+                            ? "DENIED: NOT REGISTERED" 
+                            : scannedRegs.find(r => r.eventId === scanEventId)?.attended 
+                              ? "ATTENDANCE RE-VERIFIED" 
+                              : "CONFIRM EVENT ATTENDANCE"
+                        }
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       <style jsx>{`
         .clickable-row {
           cursor: pointer;
@@ -674,6 +1081,24 @@ export default function AdminDashboard() {
         }
         .clickable-row:hover {
           background: rgba(255, 0, 127, 0.05) !important;
+        }
+        .btn-delete {
+          background: none;
+          border: none;
+          color: var(--neon-pink);
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 6px;
+          border-radius: 4px;
+          transition: all 0.2s ease;
+        }
+        .btn-delete:hover {
+          color: #fff !important;
+          background: rgba(255, 0, 127, 0.2);
+          box-shadow: 0 0 8px rgba(255, 0, 127, 0.5);
+          transform: scale(1.1);
         }
         .modal-overlay {
           position: fixed;

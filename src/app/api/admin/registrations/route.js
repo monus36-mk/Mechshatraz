@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getRegistrations, getUsers } from "@/lib/db";
+import { getRegistrations, getUsers, deleteRegistration } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -26,5 +26,21 @@ export async function GET() {
   } catch (err) {
     console.error("Admin registrations API error:", err);
     return NextResponse.json({ error: "System query exception." }, { status: 500 });
+  }
+}
+
+// Delete an event registration (Admin only)
+export async function DELETE(request) {
+  try {
+    const { userId, eventId } = await request.json();
+    if (!userId || !eventId) {
+      return NextResponse.json({ error: "Missing userId or eventId." }, { status: 400 });
+    }
+    
+    await deleteRegistration(userId, eventId);
+    return NextResponse.json({ success: true });
+  } catch (err) {
+    console.error("Admin delete registration API error:", err);
+    return NextResponse.json({ error: "System mutation exception." }, { status: 500 });
   }
 }

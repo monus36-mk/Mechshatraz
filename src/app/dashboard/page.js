@@ -40,6 +40,16 @@ export default function Dashboard() {
         if (regRes.ok) {
           const data = await regRes.json();
           setRegisteredIds(data.registrations || []);
+          if (data.user) {
+            setUser(data.user);
+            const stored = localStorage.getItem("voltx_user");
+            if (stored) {
+              try {
+                const u = JSON.parse(stored);
+                localStorage.setItem("voltx_user", JSON.stringify({ ...u, ...data.user }));
+              } catch (e) {}
+            }
+          }
         }
 
         if (eventsRes.ok) {
@@ -194,9 +204,13 @@ export default function Dashboard() {
         {/* Digital Ticket Gate Pass (Right column) */}
         <div className="ticket-column">
           <div className="cyber-card ticket-card">
-            <div className="ticket-header">
+            <div className="ticket-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span className="ticket-tag">VOLTX 2026</span>
-              <span className="ticket-tag text-neon-pink">OFFICIAL PASS</span>
+              {user?.gateCheckedIn ? (
+                <span className="ticket-tag text-neon-cyan" style={{ border: "1px solid var(--neon-cyan)", padding: "2px 8px", borderRadius: "4px", fontSize: "0.6rem", textShadow: "0 0 5px var(--neon-cyan)", background: "rgba(0, 243, 255, 0.1)" }}>GATE ENTRY ACTIVE</span>
+              ) : (
+                <span className="ticket-tag text-neon-pink">OFFICIAL PASS</span>
+              )}
             </div>
 
             <div className="ticket-body">
@@ -222,8 +236,14 @@ export default function Dashboard() {
 
               {/* QR Code and barcode */}
               <div className="ticket-footer">
-                <div className="qr-wrapper">
-                  <QrCode size={130} className="text-neon-cyan qr-icon" />
+                <div className="qr-wrapper" style={{ position: "relative", width: "130px", height: "130px", background: "rgba(10, 5, 24, 0.4)", borderRadius: "8px", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <img
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${user?.id || ""}&color=00f3ff&bgcolor=0a0518`}
+                    alt="Entry QR Pass"
+                    width={120}
+                    height={120}
+                    style={{ display: "block" }}
+                  />
                   <div className="qr-border-glow"></div>
                 </div>
                 <div className="ticket-scan-text">

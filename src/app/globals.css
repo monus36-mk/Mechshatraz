@@ -762,13 +762,13 @@ h6 {
   background: rgba(255, 255, 255, 0.05);
 }
 .admin-nav-link {
-  border: 1px solid rgba(0, 243, 255, 0.3);
-  background: rgba(0, 243, 255, 0.05);
+  border: 1px solid transparent;
   color: var(--neon-cyan);
 }
-.admin-nav-link:hover {
+.admin-nav-link:hover, .admin-nav-link.active {
   color: #fff;
   background: rgba(0, 243, 255, 0.15);
+  border-color: rgba(0, 243, 255, 0.5);
   box-shadow: var(--shadow-neon-cyan);
 }
 .logout-btn {

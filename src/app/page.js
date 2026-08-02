@@ -261,7 +261,12 @@ export default function Home() {
         
         /* HERO SECTION */
         .hero-section {
-          padding: 80px 0 40px 0;
+          min-height: auto;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          padding: 60px 0 10px 0;
           text-align: center;
           position: relative;
         }
@@ -311,7 +316,7 @@ export default function Home() {
           border: 1px solid rgba(185, 47, 252, 0.2);
           padding: 20px;
           border-radius: 8px;
-          margin-bottom: 40px;
+          margin-bottom: 25px;
           width: 100%;
           max-width: 600px;
           backdrop-filter: blur(10px);
@@ -518,8 +523,25 @@ export default function Home() {
         }
         
         @media (max-width: 480px) {
+          .hero-section {
+            min-height: calc(100vh - 80px) !important;
+            padding: 30px 0 10px 0;
+          }
+          .badge-wrapper {
+            margin-bottom: 12px;
+            padding: 4px 12px;
+          }
+          .hero-title {
+            font-size: 2.8rem !important;
+            margin-bottom: 12px;
+          }
+          .hero-subtitle {
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+          }
           .countdown-container {
             padding: 12px 6px;
+            margin-bottom: 15px;
           }
           .countdown-timer {
             gap: 6px;
@@ -597,11 +619,11 @@ export default function Home() {
         }
         @media (max-width: 480px) {
           .hero-event-dates {
-            gap: 10px;
+            gap: 8px;
             flex-direction: column;
             width: 100%;
             max-width: 320px;
-            margin-bottom: 25px;
+            margin-bottom: 15px !important;
           }
           .date-pill {
             justify-content: space-between;

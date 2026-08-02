@@ -37,13 +37,17 @@ const UserSchema = new mongoose.Schema({
   phone: { type: String, required: true },
   department: { type: String, default: "" },
   year: { type: String, default: "" },
-  role: { type: String, default: "user" }
+  role: { type: String, default: "user" },
+  gateCheckedIn: { type: Boolean, default: false },
+  checkedInAt: { type: String, default: "" }
 });
 
 const RegistrationSchema = new mongoose.Schema({
   userId: { type: String, required: true },
   eventId: { type: String, required: true },
-  timestamp: { type: Date, default: Date.now }
+  timestamp: { type: Date, default: Date.now },
+  attended: { type: Boolean, default: false },
+  attendedAt: { type: String, default: "" }
 });
 
 const ResultSchema = new mongoose.Schema({
@@ -119,7 +123,9 @@ export async function getUsers() {
       phone: u.phone,
       department: u.department || "",
       year: u.year || "",
-      role: u.role
+      role: u.role,
+      gateCheckedIn: u.gateCheckedIn || false,
+      checkedInAt: u.checkedInAt || ""
     }));
   } else {
     return readJsonDb().users;
@@ -161,7 +167,9 @@ export async function getUserByEmail(email) {
       phone: u.phone,
       department: u.department || "",
       year: u.year || "",
-      role: u.role
+      role: u.role,
+      gateCheckedIn: u.gateCheckedIn || false,
+      checkedInAt: u.checkedInAt || ""
     };
   } else {
     const db = readJsonDb();
@@ -205,7 +213,9 @@ export async function getRegistrations() {
       id: r._id.toString(),
       userId: r.userId,
       eventId: r.eventId,
-      timestamp: r.timestamp.toISOString()
+      timestamp: r.timestamp.toISOString(),
+      attended: r.attended || false,
+      attendedAt: r.attendedAt || ""
     }));
   } else {
     return readJsonDb().registrations;
@@ -356,6 +366,58 @@ export async function saveDbEvent(eventData) {
     }
     writeJsonDb(db);
     return eventData;
+  }
+}
+
+export async function checkInUser(userId) {
+  const useMongo = await connectMongo();
+  const timestamp = new Date().toISOString();
+  if (useMongo) {
+    const updated = await MongoUser.findByIdAndUpdate(
+      userId,
+      { gateCheckedIn: true, checkedInAt: timestamp },
+      { new: true }
+    );
+    return updated ? { id: updated._id.toString(), gateCheckedIn: true, checkedInAt: timestamp } : null;
+  } else {
+    const db = readJsonDb();
+    const userIndex = db.users.findIndex(u => u.id === userId);
+    if (userIndex !== -1) {
+      db.users[userIndex].gateCheckedIn = true;
+      db.users[userIndex].checkedInAt = timestamp;
+      writeJsonDb(db);
+      return db.users[userIndex];
+    }
+    return null;
+  }
+}
+
+export async function markEventAttendance(userId, eventId) {
+  const useMongo = await connectMongo();
+  const timestamp = new Date().toISOString();
+  if (useMongo) {
+    const updated = await MongoRegistration.findOneAndUpdate(
+      { userId, eventId },
+      { attended: true, attendedAt: timestamp },
+      { new: true }
+    );
+    return updated ? {
+      id: updated._id.toString(),
+      userId: updated.userId,
+      eventId: updated.eventId,
+      attended: true,
+      attendedAt: timestamp
+    } : null;
+  } else {
+    const db = readJsonDb();
+    const regIndex = db.registrations.findIndex(r => r.userId === userId && r.eventId === eventId);
+    if (regIndex !== -1) {
+      db.registrations[regIndex].attended = true;
+      db.registrations[regIndex].attendedAt = timestamp;
+      writeJsonDb(db);
+      return db.registrations[regIndex];
+    }
+    return null;
   }
 }
 

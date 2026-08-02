@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Terminal, Key, Mail, ShieldAlert, ArrowRight } from "lucide-react";
+import { Terminal, Key, Mail, ShieldAlert, ArrowRight, X } from "lucide-react";
 
 function LoginContent() {
   const router = useRouter();
@@ -73,6 +73,13 @@ function LoginContent() {
   return (
     <div className="login-page-container container">
       <div className="cyber-card auth-card">
+        {/* Close button positioned absolutely */}
+        <div className="terminal-close-btn">
+          <Link href="/" title="Close Panel">
+            <X size={18} />
+          </Link>
+        </div>
+        
         {/* Terminal Header */}
         <div className="auth-terminal-header">
           <Terminal size={16} className="text-neon-cyan" />
@@ -149,6 +156,7 @@ function LoginContent() {
           padding-bottom: 60px;
         }
         .auth-card {
+          position: relative;
           width: 100%;
           max-width: 450px;
           background: rgba(10, 5, 24, 0.75);
@@ -238,6 +246,26 @@ function LoginContent() {
         }
         .auth-footer-links a:hover {
           text-decoration: underline;
+        }
+        .terminal-close-btn {
+          position: absolute;
+          top: 15px;
+          right: 15px;
+          z-index: 10;
+        }
+        .terminal-close-btn :global(a) {
+          color: var(--text-muted) !important;
+          transition: all 0.2s ease;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 4px;
+          cursor: pointer;
+        }
+        .terminal-close-btn :global(a):hover {
+          color: var(--neon-pink) !important;
+          filter: drop-shadow(0 0 6px var(--neon-pink));
+          transform: scale(1.1);
         }
       `}</style>
     </div>

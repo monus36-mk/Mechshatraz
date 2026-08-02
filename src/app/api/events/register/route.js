@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getRegistrations, saveRegistration, deleteRegistration } from "@/lib/db";
+import { getRegistrations, saveRegistration, deleteRegistration, getUsers } from "@/lib/db";
 
 // Fetch user registrations
 export async function GET(request) {
@@ -11,10 +11,29 @@ export async function GET(request) {
       return NextResponse.json({ error: "Missing userId query param." }, { status: 400 });
     }
 
-    const allRegs = await getRegistrations();
+    const [allRegs, users] = await Promise.all([
+      getRegistrations(),
+      getUsers()
+    ]);
+    
     const userRegs = allRegs.filter(r => r.userId === userId).map(r => r.eventId);
+    const userProfile = users.find(u => u.id === userId);
 
-    return NextResponse.json({ registrations: userRegs });
+    return NextResponse.json({ 
+      registrations: userRegs,
+      user: userProfile ? {
+        id: userProfile.id,
+        name: userProfile.name,
+        email: userProfile.email,
+        college: userProfile.college,
+        phone: userProfile.phone,
+        department: userProfile.department,
+        year: userProfile.year,
+        role: userProfile.role,
+        gateCheckedIn: userProfile.gateCheckedIn || false,
+        checkedInAt: userProfile.checkedInAt || ""
+      } : null
+    });
   } catch (err) {
     console.error("Get registrations API error:", err);
     return NextResponse.json({ error: "Database read failure." }, { status: 500 });
