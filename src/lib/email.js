@@ -186,7 +186,7 @@ export async function sendWelcomeEmail(toEmail, toName, ticketId) {
     <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">You can access your personalized student dashboard at any time to view your entry QR code, register for specific technical/non-technical events, and track live standings.</p>
     
     <div style="text-align: center;">
-      <a href="${passUrl}" class="btn" style="background: #00f3ff; box-shadow: 0 0 10px rgba(0, 243, 255, 0.4); color: #000;">Access Student Dashboard</a>
+      <a href="${passUrl}" class="btn" style="color: #000000 !important; background-color: #00f3ff; text-decoration: none; display: inline-block; padding: 12px 30px; font-weight: bold; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 10px rgba(0, 243, 255, 0.4);">Access Student Dashboard</a>
     </div>
     `
   );
@@ -230,35 +230,35 @@ export async function sendEventConfirmationEmail(toEmail, toName, event) {
     <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">Dear <strong>${toName}</strong>,</p>
     <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">Your seat for the event <strong>${event.title}</strong> has been successfully reserved. Below are the event schedules and venue details for your reference:</p>
 
-    <div class="info-grid">
-      <div class="info-row">
-        <div class="info-lbl">EVENT NAME</div>
-        <div class="info-val" style="color: #ff007f;">${event.title.toUpperCase()}</div>
-      </div>
-      <div class="info-row">
-        <div class="info-lbl">EVENT CATEGORY</div>
-        <div class="info-val">${event.category.toUpperCase()}</div>
-      </div>
-      <div class="info-row">
-        <div class="info-lbl">EVENT VENUE</div>
-        <div class="info-val">${event.venue || "TBA"}</div>
-      </div>
-      <div class="info-row">
-        <div class="info-lbl">SCHEDULED TIME</div>
-        <div class="info-val">${event.time || "TBA"}</div>
-      </div>
-      <div class="info-row" style="flex-direction: column; align-items: flex-start;">
-        <div class="info-lbl" style="margin-bottom: 5px;">EVENT COORDINATORS</div>
-        <div class="info-val" style="color: #00f3ff; font-size: 0.85rem;">
+    <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-family: 'Courier New', Courier, monospace;">
+      <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+        <td style="padding: 10px 0; color: #94a3b8; font-size: 0.85rem; width: 40%; text-transform: uppercase;">Event Name</td>
+        <td style="padding: 10px 0; color: #ff007f; font-size: 0.9rem; font-weight: bold; text-align: right; text-transform: uppercase;">${event.title}</td>
+      </tr>
+      <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+        <td style="padding: 10px 0; color: #94a3b8; font-size: 0.85rem; width: 40%; text-transform: uppercase;">Event Category</td>
+        <td style="padding: 10px 0; color: #ffffff; font-size: 0.9rem; font-weight: bold; text-align: right; text-transform: uppercase;">${event.category}</td>
+      </tr>
+      <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+        <td style="padding: 10px 0; color: #94a3b8; font-size: 0.85rem; width: 40%; text-transform: uppercase;">Event Venue</td>
+        <td style="padding: 10px 0; color: #ffffff; font-size: 0.9rem; font-weight: bold; text-align: right;">${event.venue || "TBA"}</td>
+      </tr>
+      <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+        <td style="padding: 10px 0; color: #94a3b8; font-size: 0.85rem; width: 40%; text-transform: uppercase;">Scheduled Time</td>
+        <td style="padding: 10px 0; color: #ffffff; font-size: 0.9rem; font-weight: bold; text-align: right;">${event.time || "TBA"}</td>
+      </tr>
+      <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+        <td style="padding: 10px 0; color: #94a3b8; font-size: 0.85rem; width: 40%; text-transform: uppercase; vertical-align: top;">Event Coordinators</td>
+        <td style="padding: 10px 0; color: #00f3ff; font-size: 0.85rem; font-weight: bold; text-align: right; line-height: 1.4;">
           ${coordinatorsHtml}
-        </div>
-      </div>
-    </div>
+        </td>
+      </tr>
+    </table>
 
     <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">Please arrive at the venue at least 15 minutes before the start time. You will need to show your entry pass QR code to the coordinators at the venue entrance to record your attendance.</p>
     
     <div style="text-align: center;">
-      <a href="${passUrl}" class="btn">View Digital Pass QR</a>
+      <a href="${passUrl}" class="btn" style="color: #000000 !important; background-color: #ff007f; text-decoration: none; display: inline-block; padding: 12px 30px; font-weight: bold; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 10px rgba(255, 0, 127, 0.4);">View Digital Pass QR</a>
     </div>
     `
   );
@@ -299,7 +299,7 @@ export async function sendCertificateEmail(toEmail, toName, eventTitle, certific
     <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">We are pleased to inform you that your official Certificate of Participation has been issued by the symposium committee and is now ready for download:</p>
     
     <div style="text-align: center; margin: 30px 0;">
-      <a href="${certificateUrl}" class="btn" style="background: #00f3ff; box-shadow: 0 0 10px rgba(0, 243, 255, 0.4); color: #000;">Download Certificate</a>
+      <a href="${certificateUrl}" class="btn" style="color: #000000 !important; background-color: #00f3ff; text-decoration: none; display: inline-block; padding: 12px 30px; font-weight: bold; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 10px rgba(0, 243, 255, 0.4);">Download Certificate</a>
     </div>
 
     <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">You can also log in to your student dashboard at any time to view and download all your certificates manually.</p>
@@ -341,24 +341,24 @@ export async function sendResultsDeclaredEmail(toEmail, toName, eventTitle, winn
     <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">Dear <strong>${toName}</strong>,</p>
     <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">We are pleased to announce that the official results and podium standings for the event <strong>${eventTitle}</strong> have been declared by the jury panel:</p>
 
-    <div class="info-grid" style="margin: 20px 0;">
-      <div class="info-row">
-        <div class="info-lbl" style="color: #00f3ff;">1ST PLACE (🏆 WINNER)</div>
-        <div class="info-val" style="color: #00f3ff;">${winnerName1st ? winnerName1st.toUpperCase() : "N/A"}</div>
-      </div>
-      <div class="info-row">
-        <div class="info-lbl" style="color: #ff007f;">2ND PLACE</div>
-        <div class="info-val" style="color: #ff007f;">${winnerName2nd ? winnerName2nd.toUpperCase() : "N/A"}</div>
-      </div>
-      <div class="info-row">
-        <div class="info-lbl" style="color: var(--neon-yellow);">3RD PLACE</div>
-        <div class="info-val" style="color: var(--neon-yellow);">${winnerName3rd ? winnerName3rd.toUpperCase() : "N/A"}</div>
-      </div>
-    </div>
+    <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-family: 'Courier New', Courier, monospace;">
+      <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+        <td style="padding: 10px 0; color: #00f3ff; font-size: 0.85rem; width: 50%; font-weight: bold; text-transform: uppercase;">1st Place (🏆 Winner)</td>
+        <td style="padding: 10px 0; color: #00f3ff; font-size: 0.9rem; font-weight: bold; text-align: right;">${winnerName1st ? winnerName1st.toUpperCase() : "N/A"}</td>
+      </tr>
+      <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+        <td style="padding: 10px 0; color: #ff007f; font-size: 0.85rem; width: 50%; font-weight: bold; text-transform: uppercase;">2nd Place</td>
+        <td style="padding: 10px 0; color: #ff007f; font-size: 0.9rem; font-weight: bold; text-align: right;">${winnerName2nd ? winnerName2nd.toUpperCase() : "N/A"}</td>
+      </tr>
+      <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+        <td style="padding: 10px 0; color: #ffe600; font-size: 0.85rem; width: 50%; font-weight: bold; text-transform: uppercase;">3rd Place</td>
+        <td style="padding: 10px 0; color: #ffe600; font-size: 0.9rem; font-weight: bold; text-align: right;">${winnerName3rd ? winnerName3rd.toUpperCase() : "N/A"}</td>
+      </tr>
+    </table>
 
     <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">Congratulations to the winners! You can check the complete event scoreboard and other standings by visiting the results standings page:</p>
     <div style="text-align: center; margin-top: 20px;">
-      <a href="http://localhost:3000/results" class="btn">View Scoreboard</a>
+      <a href="http://localhost:3000/results" class="btn" style="color: #000000 !important; background-color: #ff007f; text-decoration: none; display: inline-block; padding: 12px 30px; font-weight: bold; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 10px rgba(255, 0, 127, 0.4);">View Scoreboard</a>
     </div>
     `
   );
