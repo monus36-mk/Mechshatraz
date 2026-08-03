@@ -208,7 +208,7 @@ function EventsContent() {
                       <Check size={10} /> Registered
                     </span>
                   )}
-                  {isFull && !isRegistered && (
+                  {isFull && (
                     <span className="cyber-badge badge-full" style={{ backgroundColor: "#ef4444", color: "#ffffff", border: "1px solid #ef4444", textShadow: "none" }}>
                       FULL
                     </span>
