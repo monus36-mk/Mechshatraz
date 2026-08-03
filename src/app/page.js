@@ -38,7 +38,18 @@ export default function Home() {
       setLoadingProgress((prev) => {
         if (prev >= 100) {
           clearInterval(interval);
-          setTimeout(() => setShowPreloader(false), 150);
+          setTimeout(() => {
+            setShowPreloader(false);
+            // Check for redirect search parameter after preloader finishes
+            const params = new URLSearchParams(window.location.search);
+            const redirectTo = params.get("redirect");
+            if (redirectTo) {
+              // Wait 1.2s so the user sees the landing page structure & confetti popper explode before redirecting
+              setTimeout(() => {
+                router.push(redirectTo);
+              }, 1200);
+            }
+          }, 150);
           return 100;
         }
         const step = Math.floor(Math.random() * 10) + 8; // 8% - 18% steps
@@ -47,7 +58,7 @@ export default function Home() {
     }, 75); // 75ms ticks
 
     return () => clearInterval(interval);
-  }, []);
+  }, [router]);
 
   // Calculate target date (September 9, 2026)
   useEffect(() => {

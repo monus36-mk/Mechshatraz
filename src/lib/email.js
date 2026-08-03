@@ -167,7 +167,7 @@ const getEmailWrapper = (title, contentHtml) => `
 
 export async function sendWelcomeEmail(toEmail, toName, ticketId) {
   const title = "Welcome to VoltX 2026 - Registration Confirmed";
-  const passUrl = `http://localhost:3000/dashboard`;
+  const passUrl = `http://localhost:3000/?redirect=/dashboard`;
   
   const contentHtml = getEmailWrapper(
     title,
@@ -217,7 +217,7 @@ export async function sendWelcomeEmail(toEmail, toName, ticketId) {
 
 export async function sendEventConfirmationEmail(toEmail, toName, event) {
   const title = `VoltX 2026 - Event Registration Confirmed: ${event.title}`;
-  const passUrl = `http://localhost:3000/dashboard`;
+  const passUrl = `http://localhost:3000/?redirect=/dashboard`;
   
   const coordinatorsHtml = (event.coordinators || []).map(c => 
     `<div>${c.name} (${c.phone})</div>`
@@ -358,7 +358,7 @@ export async function sendResultsDeclaredEmail(toEmail, toName, eventTitle, winn
 
     <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">Congratulations to the winners! You can check the complete event scoreboard and other standings by visiting the results standings page:</p>
     <div style="text-align: center; margin-top: 20px;">
-      <a href="http://localhost:3000/results" target="_blank" class="btn" style="color: #000000 !important; background-color: #ff007f; text-decoration: none; display: inline-block; padding: 12px 30px; font-weight: bold; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 10px rgba(255, 0, 127, 0.4);">View Scoreboard</a>
+      <a href="http://localhost:3000/?redirect=/results" target="_blank" class="btn" style="color: #000000 !important; background-color: #ff007f; text-decoration: none; display: inline-block; padding: 12px 30px; font-weight: bold; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 10px rgba(255, 0, 127, 0.4);">View Scoreboard</a>
     </div>
     `
   );
