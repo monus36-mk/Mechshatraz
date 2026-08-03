@@ -50,6 +50,23 @@ export default function Navbar() {
     checkUser();
   }, [pathname]);
 
+  // Direct entry redirect logic to force welcome preloader on first load of the session
+  useEffect(() => {
+    const sessionLoaded = sessionStorage.getItem("voltx_session_loaded");
+    if (pathname === "/") {
+      sessionStorage.setItem("voltx_session_loaded", "true");
+      return;
+    }
+
+    if (!sessionLoaded) {
+      // Mark as loaded immediately so that we don't end up in an infinite redirect loop
+      sessionStorage.setItem("voltx_session_loaded", "true");
+      const search = window.location.search;
+      const target = pathname + search;
+      router.replace(`/?redirect=${encodeURIComponent(target)}`);
+    }
+  }, [pathname, router]);
+
   const handleLogout = async () => {
     sessionStorage.removeItem("voltx_user");
 
