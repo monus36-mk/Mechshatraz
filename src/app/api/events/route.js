@@ -1,19 +1,33 @@
 import { NextResponse } from "next/server";
-import { getDbEvents, saveDbEvent } from "@/lib/db";
+import { getDbEvents, saveDbEvent, getRegistrations } from "@/lib/db";
 import { events as defaultEvents } from "@/lib/eventsData";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    let list = await getDbEvents();
+    let [list, registrations] = await Promise.all([
+      getDbEvents(),
+      getRegistrations()
+    ]);
+
     if (!list || list.length === 0) {
       console.log(">>> Database events empty. Seeding defaults...");
       const promises = defaultEvents.map(e => saveDbEvent(e));
       await Promise.all(promises);
       list = await getDbEvents();
     }
-    return NextResponse.json({ events: list });
+
+    // Attach current registration count to each event data object
+    const eventsWithCounts = list.map(e => {
+      const count = registrations.filter(r => r.eventId === e.id).length;
+      return {
+        ...e,
+        registrationCount: count
+      };
+    });
+
+    return NextResponse.json({ events: eventsWithCounts });
   } catch (err) {
     console.error("Events GET API error:", err);
     return NextResponse.json({ error: "Query failed." }, { status: 500 });

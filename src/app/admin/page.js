@@ -42,6 +42,8 @@ export default function AdminDashboard() {
   const [editCoord1Phone, setEditCoord1Phone] = useState("");
   const [editCoord2Name, setEditCoord2Name] = useState("");
   const [editCoord2Phone, setEditCoord2Phone] = useState("");
+  const [editMaxParticipants, setEditMaxParticipants] = useState("0");
+  const [editTitle, setEditTitle] = useState("");
 
   // Entry Scan state
   const [scanMode, setScanMode] = useState("gate"); // "gate" or "event"
@@ -60,6 +62,7 @@ export default function AdminDashboard() {
     setEditEventId(eventId);
     const ev = currentEvents.find(e => e.id === eventId);
     if (ev) {
+      setEditTitle(ev.title || "");
       setEditVenue(ev.venue || "");
       setEditTime(ev.time || "");
       setEditPrizePool(ev.prizePool || "");
@@ -69,6 +72,7 @@ export default function AdminDashboard() {
       setEditCoord1Phone(ev.coordinators?.[0]?.phone || "");
       setEditCoord2Name(ev.coordinators?.[1]?.name || "");
       setEditCoord2Phone(ev.coordinators?.[1]?.phone || "");
+      setEditMaxParticipants(ev.maxParticipants !== undefined ? String(ev.maxParticipants) : "0");
     }
   };
 
@@ -401,9 +405,11 @@ export default function AdminDashboard() {
 
     const updatedEvent = {
       ...currentEvent,
+      title: editTitle,
       venue: editVenue,
       time: editTime,
       prizePool: editPrizePool,
+      maxParticipants: parseInt(editMaxParticipants || "0", 10),
       rules: editRules.split("\n").map(r => r.trim()).filter(Boolean),
       coordinators: [
         { name: editCoord1Name, phone: editCoord1Phone },
@@ -686,6 +692,16 @@ export default function AdminDashboard() {
                 <span className="lbl">VENUE:</span>
                 <span className="val">{selectedEventId === "all" ? "MULTIPLE VENUES" : selectedEventDetails?.venue}</span>
               </div>
+              {selectedEventId !== "all" && selectedEventDetails && (
+                <div className="stat-pill">
+                  <span className="lbl">SEAT CAPACITY LIMIT:</span>
+                  <span className="val text-neon-pink">
+                    {selectedEventDetails.maxParticipants > 0 
+                      ? `${registeredUsers.length} / ${selectedEventDetails.maxParticipants} (${selectedEventDetails.maxParticipants - registeredUsers.length} Left)` 
+                      : "UNLIMITED"}
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Registrants Table */}
@@ -854,8 +870,8 @@ export default function AdminDashboard() {
       {activeTab === "manage-events" && (
         <div className="tab-content">
           <div className="cyber-card control-card">
-            <div className="selector-bar" style={{ marginBottom: "30px" }}>
-              <div className="select-wrapper">
+            <div className="selector-bar" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px", marginBottom: "30px" }}>
+              <div className="select-wrapper" style={{ display: "flex", flexDirection: "column" }}>
                 <label className="cyber-label">Select Event to Edit:</label>
                 <select
                   value={editEventId}
@@ -866,6 +882,18 @@ export default function AdminDashboard() {
                     <option key={e.id} value={e.id}>{e.title}</option>
                   ))}
                 </select>
+              </div>
+
+              <div className="input-wrapper" style={{ display: "flex", flexDirection: "column" }}>
+                <label className="cyber-label">EDIT EVENT NAME / TITLE</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Technical Quiz"
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  className="cyber-input"
+                />
               </div>
             </div>
 
@@ -904,6 +932,19 @@ export default function AdminDashboard() {
                   placeholder="e.g. ₹5,000 (1st: ₹2,500, 2nd: ₹1,500, 3rd: ₹1,000)"
                   value={editPrizePool}
                   onChange={(e) => setEditPrizePool(e.target.value)}
+                  className="cyber-input"
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: "20px" }}>
+                <label className="cyber-label">MAXIMUM PARTICIPANTS / SEAT LIMIT (ENTER 0 FOR UNLIMITED)</label>
+                <input
+                  type="number"
+                  required
+                  min="0"
+                  placeholder="e.g. 50 (Enter 0 for no limit)"
+                  value={editMaxParticipants}
+                  onChange={(e) => setEditMaxParticipants(e.target.value)}
                   className="cyber-input"
                 />
               </div>

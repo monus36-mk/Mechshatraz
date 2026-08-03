@@ -57,6 +57,24 @@ export async function POST(request) {
       return NextResponse.json({ error: "Missing parameters." }, { status: 400 });
     }
 
+    // Retrieve active registrations and event settings
+    const [allRegs, dbEvents] = await Promise.all([
+      getRegistrations(),
+      getDbEvents()
+    ]);
+
+    const isAlreadyRegistered = allRegs.some(r => r.userId === userId && r.eventId === eventId);
+
+    if (!isAlreadyRegistered) {
+      const matchedEvent = dbEvents.find(e => e.id === eventId);
+      if (matchedEvent && matchedEvent.maxParticipants > 0) {
+        const currentRegCount = allRegs.filter(r => r.eventId === eventId).length;
+        if (currentRegCount >= matchedEvent.maxParticipants) {
+          return NextResponse.json({ error: "This event has reached its maximum seat capacity." }, { status: 400 });
+        }
+      }
+    }
+
     const saved = await saveRegistration(userId, eventId);
 
     // Dispatch email to student with event details

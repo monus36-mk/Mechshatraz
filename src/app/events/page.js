@@ -2,7 +2,7 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Search, Calendar, MapPin, User, Award, X, Zap, Check, Terminal } from "lucide-react";
+import { Search, Calendar, MapPin, User, Award, X, Zap, Check, Terminal, Users } from "lucide-react";
 
 function EventsContent() {
   const searchParams = useSearchParams();
@@ -93,8 +93,16 @@ function EventsContent() {
       if (response.ok) {
         if (isRegistered) {
           setRegisteredEvents(registeredEvents.filter(id => id !== eventId));
+          setDbEvents(prev => prev.map(ev => ev.id === eventId ? { ...ev, registrationCount: Math.max(0, (ev.registrationCount || 0) - 1) } : ev));
+          if (selectedEvent && selectedEvent.id === eventId) {
+            setSelectedEvent(prev => ({ ...prev, registrationCount: Math.max(0, (prev.registrationCount || 0) - 1) }));
+          }
         } else {
           setRegisteredEvents([...registeredEvents, eventId]);
+          setDbEvents(prev => prev.map(ev => ev.id === eventId ? { ...ev, registrationCount: (ev.registrationCount || 0) + 1 } : ev));
+          if (selectedEvent && selectedEvent.id === eventId) {
+            setSelectedEvent(prev => ({ ...prev, registrationCount: (prev.registrationCount || 0) + 1 }));
+          }
         }
       } else {
         const errorData = await response.json();
@@ -173,6 +181,7 @@ function EventsContent() {
         <div className="cyber-grid events-grid">
           {filteredEvents.map((event) => {
             const isRegistered = registeredEvents.includes(event.id);
+            const isFull = event.maxParticipants > 0 && event.registrationCount >= event.maxParticipants;
             return (
               <div
                 key={event.id}
@@ -197,6 +206,11 @@ function EventsContent() {
                   {isRegistered && (
                     <span className="cyber-badge badge-registered">
                       <Check size={10} /> Registered
+                    </span>
+                  )}
+                  {isFull && !isRegistered && (
+                    <span className="cyber-badge badge-full" style={{ backgroundColor: "#ef4444", color: "#ffffff", border: "1px solid #ef4444", textShadow: "none" }}>
+                      FULL
                     </span>
                   )}
                 </div>
@@ -230,9 +244,13 @@ function EventsContent() {
       )}
 
       {/* DETAIL MODAL */}
-      {selectedEvent && (
-        <div className="modal-backdrop" onClick={() => setSelectedEvent(null)}>
-          <div className="cyber-card modal-container" onClick={(e) => e.stopPropagation()}>
+      {selectedEvent && (() => {
+        const isSelectedRegistered = registeredEvents.includes(selectedEvent.id);
+        const isSelectedFull = selectedEvent.maxParticipants > 0 && (selectedEvent.registrationCount || 0) >= selectedEvent.maxParticipants;
+        
+        return (
+          <div className="modal-backdrop" onClick={() => setSelectedEvent(null)}>
+            <div className="cyber-card modal-container" onClick={(e) => e.stopPropagation()}>
             {/* Modal header with close button */}
             <div className="modal-header">
               <span className={`cyber-badge ${selectedEvent.category === "Technical" ? "badge-tech" : "badge-nontech"}`}>
@@ -272,6 +290,17 @@ function EventsContent() {
                   <span className="info-val text-neon-yellow">{selectedEvent.prizePool}</span>
                 </div>
               </div>
+              {selectedEvent.maxParticipants > 0 && (
+                <div className="info-item">
+                  <Users className="info-icon text-neon-cyan" size={16} />
+                  <div>
+                    <span className="info-label">SEATS AVAILABLE:</span>
+                    <span className="info-val" style={{ color: isSelectedFull && !isSelectedRegistered ? "#ef4444" : "#00f3ff" }}>
+                      {isSelectedFull ? "CLOSED (NO SEATS LEFT)" : `${selectedEvent.maxParticipants - (selectedEvent.registrationCount || 0)} SEATS REMAINING (Limit: ${selectedEvent.maxParticipants})`}
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Rules Section */}
@@ -307,16 +336,24 @@ function EventsContent() {
                 >
                   <span>Registration Closed</span>
                 </button>
+              ) : isSelectedFull && !isSelectedRegistered ? (
+                <button
+                  disabled
+                  className="btn-cyber btn-outline btn-large"
+                  style={{ width: "100%", opacity: 0.6, cursor: "not-allowed", border: "1px solid #ef4444", color: "#ef4444" }}
+                >
+                  <span>EVENT FULL (NO SEATS LEFT)</span>
+                </button>
               ) : (
                 <button
                   onClick={() => handleRegister(selectedEvent.id)}
                   disabled={regLoading}
-                  className={`btn-cyber btn-large ${registeredEvents.includes(selectedEvent.id) ? "btn-outline" : "btn-pink"}`}
+                  className={`btn-cyber btn-large ${isSelectedRegistered ? "btn-outline" : "btn-pink"}`}
                   style={{ width: "100%" }}
                 >
                   {regLoading ? (
                     <span>REGISTERING...</span>
-                  ) : registeredEvents.includes(selectedEvent.id) ? (
+                  ) : isSelectedRegistered ? (
                     <>
                       <Check size={18} />
                       <span>Cancel Registration</span>
@@ -332,7 +369,8 @@ function EventsContent() {
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* STYLES FOR EVENTS GRID PAGE */}
       <style jsx>{`

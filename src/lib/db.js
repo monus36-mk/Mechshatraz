@@ -69,7 +69,8 @@ const EventSchema = new mongoose.Schema({
   venue: { type: String, default: "" },
   time: { type: String, default: "" },
   color: { type: String, default: "" },
-  gradient: { type: String, default: "" }
+  gradient: { type: String, default: "" },
+  maxParticipants: { type: Number, default: 0 }
 });
 
 const MongoUser = mongoose.models.User || mongoose.model("User", UserSchema);
@@ -361,10 +362,14 @@ export async function getDbEvents() {
       venue: e.venue,
       time: e.time,
       color: e.color,
-      gradient: e.gradient
+      gradient: e.gradient,
+      maxParticipants: e.maxParticipants || 0
     }));
   } else {
-    return readJsonDb().events || [];
+    return (readJsonDb().events || []).map(e => ({
+      ...e,
+      maxParticipants: e.maxParticipants || 0
+    }));
   }
 }
 
@@ -387,19 +392,27 @@ export async function saveDbEvent(eventData) {
       venue: updated.venue,
       time: updated.time,
       color: updated.color,
-      gradient: updated.gradient
+      gradient: updated.gradient,
+      maxParticipants: updated.maxParticipants || 0
     };
   } else {
     const db = readJsonDb();
     if (!db.events) db.events = [];
-    const index = db.events.findIndex(e => e.id === eventData.id);
+    
+    // Ensure maxParticipants is stored as a number
+    const normalizedEventData = {
+      ...eventData,
+      maxParticipants: parseInt(eventData.maxParticipants || "0", 10)
+    };
+
+    const index = db.events.findIndex(e => e.id === normalizedEventData.id);
     if (index !== -1) {
-      db.events[index] = eventData;
+      db.events[index] = normalizedEventData;
     } else {
-      db.events.push(eventData);
+      db.events.push(normalizedEventData);
     }
     writeJsonDb(db);
-    return eventData;
+    return normalizedEventData;
   }
 }
 
