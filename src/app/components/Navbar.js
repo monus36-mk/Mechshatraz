@@ -61,9 +61,7 @@ export default function Navbar() {
     if (!sessionLoaded) {
       // Mark as loaded immediately so that we don't end up in an infinite redirect loop
       sessionStorage.setItem("voltx_session_loaded", "true");
-      const search = window.location.search;
-      const target = pathname + search;
-      router.replace(`/?redirect=${encodeURIComponent(target)}`);
+      router.replace("/");
     }
   }, [pathname, router]);
 
