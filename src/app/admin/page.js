@@ -114,7 +114,7 @@ export default function AdminDashboard() {
   // Authenticate Admin and Fetch Data
   useEffect(() => {
     const checkAdmin = async () => {
-      const stored = sessionStorage.getItem("voltx_user");
+      const stored = sessionStorage.getItem("eclat_user");
       if (!stored) {
         router.push("/login?redirect=/admin");
         return;
@@ -477,7 +477,7 @@ export default function AdminDashboard() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `voltx_registrations_${selectedEventId}.csv`);
+    link.setAttribute("download", `eclat_registrations_${selectedEventId}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -564,7 +564,7 @@ export default function AdminDashboard() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `voltx_attendance_${attendanceFilter}.csv`);
+    link.setAttribute("download", `eclat_attendance_${attendanceFilter}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -586,7 +586,7 @@ export default function AdminDashboard() {
         <div>
           <div className="admin-badge-wrapper">
             <Terminal size={14} className="text-neon-cyan" />
-            <span>VOLTX_ROOT_USER: {user?.name.toUpperCase()}</span>
+            <span>ECLAT_ROOT_USER: {user?.name.toUpperCase()}</span>
             <span className="pulse-indicator pulse-cyan"></span>
           </div>
           <h1 className="glitch-text" data-text="ADMIN TERMINAL" style={{ margin: 0 }}>ADMIN TERMINAL</h1>

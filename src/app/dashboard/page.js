@@ -17,7 +17,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     const checkAuth = async () => {
-      const stored = sessionStorage.getItem("voltx_user");
+      const stored = sessionStorage.getItem("eclat_user");
       if (!stored) {
         router.push("/login?redirect=/dashboard");
         return;
@@ -44,11 +44,11 @@ export default function Dashboard() {
           setRegistrationsDetails(data.registrationsDetails || []);
           if (data.user) {
             setUser(data.user);
-            const stored = sessionStorage.getItem("voltx_user");
+            const stored = sessionStorage.getItem("eclat_user");
             if (stored) {
               try {
                 const u = JSON.parse(stored);
-                sessionStorage.setItem("voltx_user", JSON.stringify({ ...u, ...data.user }));
+                sessionStorage.setItem("eclat_user", JSON.stringify({ ...u, ...data.user }));
               } catch (e) {}
             }
           }
@@ -241,7 +241,7 @@ export default function Dashboard() {
         <div className="ticket-column">
           <div className="cyber-card ticket-card">
             <div className="ticket-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span className="ticket-tag">VOLTX 2026</span>
+              <span className="ticket-tag">ECLAT 2026</span>
               {user?.gateCheckedIn ? (
                 <span className="ticket-tag text-neon-cyan" style={{ border: "1px solid var(--neon-cyan)", padding: "2px 8px", borderRadius: "4px", fontSize: "0.6rem", textShadow: "0 0 5px var(--neon-cyan)", background: "rgba(0, 243, 255, 0.1)" }}>GATE ENTRY ACTIVE</span>
               ) : (
@@ -293,7 +293,7 @@ export default function Dashboard() {
             {/* Glowing neon barcode effect */}
             <div className="barcode-container">
               <div className="barcode-lines"></div>
-              <div className="barcode-text">VOLTX ENTRY PASS</div>
+              <div className="barcode-text">ECLAT ENTRY PASS</div>
             </div>
           </div>
         </div>

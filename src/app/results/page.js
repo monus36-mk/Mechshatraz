@@ -52,7 +52,7 @@ export default function Results() {
     <div className="results-page container">
       <div className="results-header">
         <h1 className="glitch-text" data-text="HALL OF FAME">HALL OF FAME</h1>
-        <p className="subtitle">Official standings and winners list for VoltX 2026 events.</p>
+        <p className="subtitle">Official standings and winners list for Eclat 2026 events.</p>
       </div>
 
       <div className="results-grid">

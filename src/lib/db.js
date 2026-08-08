@@ -140,11 +140,11 @@ export async function getUserByEmail(email) {
     let u = await MongoUser.findOne({ email });
     
     // Auto-seed default admin account into MongoDB if database is brand new
-    if (!u && email.toLowerCase() === "admin@voltx.com") {
+    if (!u && email.toLowerCase() === "admin@eclat.com") {
       try {
         const defaultAdmin = new MongoUser({
           name: "System Admin",
-          email: "admin@voltx.com",
+          email: "admin@eclat.com",
           password: "admin",
           college: "AAMEC",
           phone: "+91 99999 88888",

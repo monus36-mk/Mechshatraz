@@ -18,8 +18,8 @@ function EventsContent() {
   const [dbEvents, setDbEvents] = useState([]);
   const [eventsLoading, setEventsLoading] = useState(true);
 
-  // Check if current date is past September 5th, 2026 deadline
-  const isRegistrationClosed = new Date() > new Date("2026-09-05T23:59:59");
+  // Check if current date is past September 8th, 2026 deadline
+  const isRegistrationClosed = new Date() > new Date("2026-09-08T23:59:59");
 
   // Fetch events from DB on mount
   useEffect(() => {
@@ -50,7 +50,7 @@ function EventsContent() {
   // Load user and their registrations
   useEffect(() => {
     const loadUserData = async () => {
-      const stored = sessionStorage.getItem("voltx_user");
+      const stored = sessionStorage.getItem("eclat_user");
       if (stored) {
         try {
           const parsed = JSON.parse(stored);
@@ -217,7 +217,7 @@ function EventsContent() {
 
                 {/* Core Title */}
                 <div className="card-body">
-                  <span className="card-prefix">VOLTX HOST</span>
+                  <span className="card-prefix">ECLAT HOST</span>
                   <h2 className="card-title">{event.title}</h2>
                   <p className="card-desc">{event.description}</p>
                 </div>
@@ -288,6 +288,13 @@ function EventsContent() {
                 <div>
                   <span className="info-label">PRIZE CORE:</span>
                   <span className="info-val text-neon-yellow">{selectedEvent.prizePool}</span>
+                </div>
+              </div>
+              <div className="info-item">
+                <Zap className="info-icon text-neon-cyan" size={16} style={{ color: "#00f3ff" }} />
+                <div>
+                  <span className="info-label">REGISTRATION:</span>
+                  <span className="info-val text-neon-cyan" style={{ color: "#00f3ff", fontWeight: "bold" }}>FREE ENTRY</span>
                 </div>
               </div>
               {selectedEvent.maxParticipants > 0 && (

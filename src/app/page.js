@@ -22,7 +22,7 @@ export default function Home() {
 
   // Load user from sessionStorage on mount
   useEffect(() => {
-    const stored = sessionStorage.getItem("voltx_user");
+    const stored = sessionStorage.getItem("eclat_user");
     if (stored) {
       try {
         setUser(JSON.parse(stored));
@@ -49,9 +49,9 @@ export default function Home() {
     return () => clearInterval(interval);
   }, []);
 
-  // Calculate target date (September 9, 2026)
+  // Calculate target date (September 12, 2026)
   useEffect(() => {
-    const targetDate = new Date("2026-09-09T09:00:00").getTime();
+    const targetDate = new Date("2026-09-12T09:00:00").getTime();
 
     const interval = setInterval(() => {
       const now = new Date().getTime();
@@ -90,8 +90,8 @@ export default function Home() {
     return (
       <div className="preloader-container">
         <div className="preloader-content">
-          <div className="preloader-logo text-neon-pink glitch-text" data-text="VOLTX 2026">
-            VOLTX 2026
+          <div className="preloader-logo text-neon-pink glitch-text" data-text="ECLAT 2026">
+            ECLAT 2026
           </div>
           <div className="preloader-sub">DEPARTMENT OF EEE // INITIALIZING</div>
 
@@ -106,7 +106,7 @@ export default function Home() {
             {loadingProgress < 30 && ">> Connecting to EEE database..."}
             {loadingProgress >= 30 && loadingProgress < 60 && ">> Charging high-voltage capacitors..."}
             {loadingProgress >= 60 && loadingProgress < 90 && ">> Calibrating voltage regulators..."}
-            {loadingProgress >= 90 && ">> VoltX system online. Launching..."}
+            {loadingProgress >= 90 && ">> Eclat system online. Launching..."}
           </div>
         </div>
       </div>
@@ -130,11 +130,15 @@ export default function Home() {
             <span className="time-broadcast">PRESENTS</span>
           </div>
 
-          <h1 className="hero-title glitch-text electric-glow-text" data-text="VoltX 2026">
-            VoltX 2026
+          <h1 className="hero-title glitch-text electric-glow-text" data-text="Eclat 2026">
+            Eclat 2026
           </h1>
           <p className="hero-subtitle">
             The Ultimate Electrical & Electronics Engineering Showdown.
+            <br />
+            <span className="text-neon-cyan" style={{ fontSize: "1.1rem", marginTop: "10px", display: "inline-block", fontWeight: "bold", textShadow: "0 0 8px rgba(0, 243, 255, 0.4)" }}>
+              ⚡ FREE REGISTRATION FOR ALL EVENTS ⚡
+            </span>
           </p>
 
           {/* EVENT AND REGISTRATION DATES */}
@@ -142,12 +146,12 @@ export default function Home() {
             <div className="date-pill pill-cyan">
               <Calendar size={14} className="text-neon-cyan" style={{ filter: "drop-shadow(0 0 3px var(--neon-cyan))" }} />
               <span className="lbl">EVENT DATE:</span>
-              <span className="val">SEPT 09, 2026</span>
+              <span className="val">SEPT 12, 2026</span>
             </div>
             <div className="date-pill pill-pink">
               <Clock size={14} className="text-neon-pink" style={{ filter: "drop-shadow(0 0 3px var(--neon-pink))" }} />
               <span className="lbl">REG DEADLINE:</span>
-              <span className="val">SEPT 05, 2026</span>
+              <span className="val">SEPT 08, 2026</span>
             </div>
           </div>
 
@@ -212,7 +216,7 @@ export default function Home() {
         <div className="container">
           <h2 className="section-title">CHOOSE YOUR PATHWAY</h2>
           <p className="section-desc">
-            VoltX 2026 is partitioned into dual modules. Select your specialty or conquer both grids.
+            Eclat 2026 is partitioned into dual modules. Select your specialty or conquer both grids.
           </p>
 
           <div className="module-cards">

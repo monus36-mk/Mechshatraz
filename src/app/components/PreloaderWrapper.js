@@ -27,8 +27,8 @@ export default function PreloaderWrapper({ children }) {
     return (
       <div className="preloader-container">
         <div className="preloader-content">
-          <div className="preloader-logo text-neon-pink glitch-text" data-text="VOLTX 2026">
-            VOLTX 2026
+          <div className="preloader-logo text-neon-pink glitch-text" data-text="ECLAT 2026">
+            ECLAT 2026
           </div>
           <div className="preloader-sub">DEPARTMENT OF EEE // INITIALIZING</div>
 
@@ -43,7 +43,7 @@ export default function PreloaderWrapper({ children }) {
             {loadingProgress < 30 && ">> Connecting to EEE database..."}
             {loadingProgress >= 30 && loadingProgress < 60 && ">> Charging high-voltage capacitors..."}
             {loadingProgress >= 60 && loadingProgress < 90 && ">> Calibrating voltage regulators..."}
-            {loadingProgress >= 90 && ">> VoltX system online. Launching..."}
+            {loadingProgress >= 90 && ">> Eclat system online. Launching..."}
           </div>
         </div>
       </div>

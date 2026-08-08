@@ -20,7 +20,7 @@ export async function POST(request) {
     
     // Set simple cookie
     const response = NextResponse.json({ user: userWithoutPassword });
-    response.cookies.set("voltx_session", user.id, {
+    response.cookies.set("eclat_session", user.id, {
       path: "/",
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",

@@ -23,7 +23,7 @@ function LoginContent() {
   // If already logged in, redirect automatically
   useEffect(() => {
     const checkRedirect = () => {
-      const stored = sessionStorage.getItem("voltx_user");
+      const stored = sessionStorage.getItem("eclat_user");
       if (stored) {
         try {
           const user = JSON.parse(stored);
@@ -54,9 +54,9 @@ function LoginContent() {
       const data = await res.json();
 
       if (res.ok) {
-        sessionStorage.setItem("voltx_user", JSON.stringify(data.user));
+        sessionStorage.setItem("eclat_user", JSON.stringify(data.user));
         // Fire authentication change event for navbar reactiveness
-        window.dispatchEvent(new Event("voltx_auth_change"));
+        window.dispatchEvent(new Event("eclat_auth_change"));
         
         if (data.user.role === "admin") {
           router.push("/admin");
@@ -87,7 +87,7 @@ function LoginContent() {
         {/* Terminal Header */}
         <div className="auth-terminal-header">
           <Terminal size={16} className="text-neon-cyan" />
-          <span>VOLTX PORTAL // LOGIN</span>
+          <span>ECLAT PORTAL // LOGIN</span>
           <div className="terminal-status-dot"></div>
         </div>
 
@@ -109,7 +109,7 @@ function LoginContent() {
               <input 
                 type="email" 
                 required 
-                placeholder="identity@voltx.com"
+                placeholder="identity@eclat.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="cyber-input"
@@ -143,7 +143,7 @@ function LoginContent() {
         </form>
 
         <div className="auth-footer-links">
-          <span>First deployment to VoltX? </span>
+          <span>First deployment to Eclat? </span>
           <Link href={`/register?redirect=${encodeURIComponent(redirectPath)}`} className="text-neon-cyan">
             Sign Up
           </Link>

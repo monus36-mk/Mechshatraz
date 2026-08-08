@@ -30,7 +30,7 @@ function RegisterContent() {
   // If already logged in, redirect automatically
   useEffect(() => {
     const checkRedirect = () => {
-      const stored = sessionStorage.getItem("voltx_user");
+      const stored = sessionStorage.getItem("eclat_user");
       if (stored) {
         try {
           const user = JSON.parse(stored);
@@ -67,9 +67,9 @@ function RegisterContent() {
       const data = await res.json();
 
       if (res.ok) {
-        sessionStorage.setItem("voltx_user", JSON.stringify(data.user));
+        sessionStorage.setItem("eclat_user", JSON.stringify(data.user));
         // Fire authentication change event for navbar reactiveness
-        window.dispatchEvent(new Event("voltx_auth_change"));
+        window.dispatchEvent(new Event("eclat_auth_change"));
         router.push(redirectPath);
         router.refresh();
       } else {
@@ -95,7 +95,7 @@ function RegisterContent() {
         {/* Terminal Header */}
         <div className="auth-terminal-header">
           <Terminal size={16} className="text-neon-pink" />
-          <span>VOLTX_REGISTER_SECURE // v2.6</span>
+          <span>ECLAT_REGISTER_SECURE // v2.6</span>
           <div className="terminal-status-dot"></div>
         </div>
 
@@ -133,7 +133,7 @@ function RegisterContent() {
                 <input 
                   type="email" 
                   required 
-                  placeholder="identity@voltx.com"
+                  placeholder="identity@eclat.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="cyber-input"
@@ -253,7 +253,7 @@ function RegisterContent() {
         </form>
 
         <div className="auth-footer-links">
-          <span>Already registered in VoltX? </span>
+          <span>Already registered in Eclat? </span>
           <Link href={`/login?redirect=${encodeURIComponent(redirectPath)}`} className="text-neon-pink">
             Login
           </Link>

@@ -14,7 +14,7 @@ export default function Navbar() {
   // Load user from sessionStorage on mount & listen to state changes
   useEffect(() => {
     const checkUser = () => {
-      const stored = sessionStorage.getItem("voltx_user");
+      const stored = sessionStorage.getItem("eclat_user");
       if (stored) {
         try {
           setUser(JSON.parse(stored));
@@ -29,16 +29,16 @@ export default function Navbar() {
     checkUser();
 
     // Check for user login/logout custom events within the same tab
-    window.addEventListener("voltx_auth_change", checkUser);
+    window.addEventListener("eclat_auth_change", checkUser);
     return () => {
-      window.removeEventListener("voltx_auth_change", checkUser);
+      window.removeEventListener("eclat_auth_change", checkUser);
     };
   }, []);
 
   // Sync user state on pathname change to handle redirects correctly
   useEffect(() => {
     const checkUser = () => {
-      const stored = sessionStorage.getItem("voltx_user");
+      const stored = sessionStorage.getItem("eclat_user");
       if (stored) {
         try {
           setUser(JSON.parse(stored));
@@ -52,26 +52,26 @@ export default function Navbar() {
 
   // Direct entry redirect logic to force welcome preloader on first load of the session
   useEffect(() => {
-    const sessionLoaded = sessionStorage.getItem("voltx_session_loaded");
+    const sessionLoaded = sessionStorage.getItem("eclat_session_loaded");
     if (pathname === "/") {
-      sessionStorage.setItem("voltx_session_loaded", "true");
+      sessionStorage.setItem("eclat_session_loaded", "true");
       return;
     }
 
     if (!sessionLoaded) {
       // Mark as loaded immediately so that we don't end up in an infinite redirect loop
-      sessionStorage.setItem("voltx_session_loaded", "true");
+      sessionStorage.setItem("eclat_session_loaded", "true");
       router.replace("/");
     }
   }, [pathname, router]);
 
   const handleLogout = async () => {
-    sessionStorage.removeItem("voltx_user");
+    sessionStorage.removeItem("eclat_user");
 
     // Call API logout
     await fetch("/api/auth/logout", { method: "POST" });
 
-    window.dispatchEvent(new Event("voltx_auth_change"));
+    window.dispatchEvent(new Event("eclat_auth_change"));
     setIsOpen(false);
     router.push("/");
     router.refresh();
@@ -89,8 +89,8 @@ export default function Navbar() {
         {/* LOGO */}
         <a href="/" className="logo-container" style={{ textDecoration: "none" }}>
           <Terminal className="logo-icon text-neon-pink" size={24} />
-          <span className="logo-text glitch-text" data-text="VOLTX '26">
-            VOLTX <span className="text-neon-pink">'26</span>
+          <span className="logo-text glitch-text" data-text="ECLAT '26">
+            ECLAT <span className="text-neon-pink">'26</span>
           </span>
         </a>
 

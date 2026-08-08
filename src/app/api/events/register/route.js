@@ -46,8 +46,8 @@ export async function GET(request) {
 // Add event registration
 export async function POST(request) {
   try {
-    // Check if registration period has ended (September 5, 2026)
-    if (new Date() > new Date("2026-09-05T23:59:59")) {
+    // Check if registration period has ended (September 8, 2026)
+    if (new Date() > new Date("2026-09-08T23:59:59")) {
       return NextResponse.json({ error: "Registration period has ended." }, { status: 400 });
     }
 

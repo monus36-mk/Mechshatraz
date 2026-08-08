@@ -2,8 +2,8 @@ import "./globals.css";
 import Navbar from "./components/Navbar";
 
 export const metadata = {
-  title: "VoltX 2026 | College Symposium",
-  description: "Experience the ultimate technical and non-technical showdown at VoltX 2026. Register, compete, and conquer.",
+  title: "Eclat 2026 | College Symposium",
+  description: "Experience the ultimate technical and non-technical showdown at Eclat 2026. Register, compete, and conquer.",
 };
 
 export default function RootLayout({ children }) {
@@ -29,7 +29,7 @@ export default function RootLayout({ children }) {
               {/* Left Column: Brand, College & Credits */}
               <div className="footer-info">
                 <div className="footer-brand">
-                  <span className="text-neon-pink">VoltX 2026</span> | Department of EEE, AAMEC
+                  <span className="text-neon-pink">Eclat 2026</span> | Department of EEE, AAMEC
                 </div>
                 <div className="footer-subtext">
                   National Level Technical Symposium
@@ -48,7 +48,7 @@ export default function RootLayout({ children }) {
                 <div className="contact-item">
                   <span className="contact-label">WHATSAPP:</span>
                   <a 
-                    href="https://wa.me/918973667957?text=Hello%20Monus,%20I%20saw%20the%20VoltX%20website%20and%20would%20like%20to%20discuss%20a%20website%20proposal%20for%20our%20event." 
+                    href="https://wa.me/918973667957?text=Hello%20Monus,%20I%20saw%20the%20Eclat%20website%20and%20would%20like%20to%20discuss%20a%20website%20proposal%20for%20our%20event." 
                     target="_blank" 
                     rel="noopener noreferrer" 
                     className="contact-link text-neon-pink"
@@ -64,7 +64,7 @@ export default function RootLayout({ children }) {
               <div className="footer-proposal-cta" style={{ width: "100%", justifyContent: "center" }}>
                 <span className="cta-text">Want a website for your college event?</span>
                 <a 
-                  href="https://wa.me/918973667957?text=Hello%20Monus,%20I%20saw%20the%20VoltX%20website%20and%20would%20like%20to%20get%20a%20website%20proposal%20for%20our%20own%20college/event." 
+                  href="https://wa.me/918973667957?text=Hello%20Monus,%20I%20saw%20the%20Eclat%20website%20and%20would%20like%20to%20get%20a%20website%20proposal%20for%20our%20own%20college/event." 
                   target="_blank" 
                   rel="noopener noreferrer" 
                   className="btn-cyber btn-whatsapp cta-btn"
