@@ -2,31 +2,31 @@
 
 /* --- CUSTOM CYBERPUNK PALETTE --- */
 :root {
-  --bg-darker: #05020c;
-  --bg-main: #0a0518;
-  --bg-card: rgba(18, 7, 43, 0.65);
-  --bg-card-hover: rgba(26, 11, 61, 0.85);
+  --bg-darker: #f0f4f8;
+  --bg-main: #f8fafc;
+  --bg-card: rgba(255, 255, 255, 0.85);
+  --bg-card-hover: rgba(255, 255, 255, 0.95);
 
-  --neon-pink: #ff007f;
-  --neon-cyan: #00f3ff;
-  --neon-purple: #b92ffc;
-  --neon-yellow: #ffd700;
+  --neon-pink: #e65c00; /* Safety Orange */
+  --neon-cyan: #0066cc; /* Tech Royal Blue */
+  --neon-purple: #475569; /* Slate grey */
+  --neon-yellow: #d97706; /* Amber yellow */
 
-  --text-primary: #f5f3f7;
-  --text-secondary: #a39cb5;
-  --text-muted: #6e6782;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
 
-  --border-glow-pink: rgba(255, 0, 127, 0.25);
-  --border-glow-cyan: rgba(0, 243, 255, 0.25);
-  --border-glow-purple: rgba(185, 47, 252, 0.25);
+  --border-glow-pink: rgba(230, 92, 0, 0.15);
+  --border-glow-cyan: rgba(0, 102, 204, 0.15);
+  --border-glow-purple: rgba(71, 85, 105, 0.1);
 
   --font-display: 'Orbitron', sans-serif;
   --font-sub: 'Rajdhani', sans-serif;
   --font-sans: 'Inter', sans-serif;
 
-  --shadow-neon-pink: 0 0 15px rgba(255, 0, 127, 0.4);
-  --shadow-neon-cyan: 0 0 15px rgba(0, 243, 255, 0.4);
-  --shadow-neon-purple: 0 0 15px rgba(185, 47, 252, 0.4);
+  --shadow-neon-pink: 0 4px 20px rgba(230, 92, 0, 0.15);
+  --shadow-neon-cyan: 0 4px 20px rgba(0, 102, 204, 0.15);
+  --shadow-neon-purple: 0 4px 20px rgba(71, 85, 105, 0.1);
 }
 
 /* --- BASE STYLES --- */
@@ -50,9 +50,9 @@ body {
   position: relative;
   background-image:
     linear-gradient(to bottom, transparent, var(--bg-darker) 90%),
-    radial-gradient(circle at 50% -20%, rgba(185, 47, 252, 0.15), transparent 60%),
-    radial-gradient(circle at 10% 40%, rgba(0, 243, 255, 0.05), transparent 40%),
-    radial-gradient(circle at 90% 70%, rgba(255, 0, 127, 0.05), transparent 40%);
+    radial-gradient(circle at 50% -20%, rgba(0, 102, 204, 0.08), transparent 60%),
+    radial-gradient(circle at 10% 40%, rgba(230, 92, 0, 0.04), transparent 40%),
+    radial-gradient(circle at 90% 70%, rgba(71, 85, 105, 0.04), transparent 40%);
   background-attachment: fixed;
 }
 
@@ -65,8 +65,8 @@ body::before {
   right: 0;
   bottom: 0;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
   background-size: 40px 40px;
   z-index: -10;
   pointer-events: none;
@@ -102,8 +102,8 @@ h6 {
   font-family: var(--font-display);
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #fff;
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.02);
 }
 
 /* --- LAYOUT COMPONENTS --- */
@@ -125,7 +125,7 @@ h6 {
   position: relative;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  box-shadow: 0 8px 32px 0 rgba(15, 23, 42, 0.06);
 }
 
 .cyber-card::after {
@@ -135,15 +135,15 @@ h6 {
   left: 0;
   width: 100%;
   height: 3px;
-  background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink));
-  opacity: 0.7;
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+  opacity: 0.8;
 }
 
 .cyber-card:hover {
   background: var(--bg-card-hover);
-  border-color: var(--neon-purple);
+  border-color: var(--neon-pink);
   transform: translateY(-5px);
-  box-shadow: 0 12px 40px 0 rgba(185, 47, 252, 0.15), var(--shadow-neon-purple);
+  box-shadow: 0 12px 40px 0 rgba(0, 102, 204, 0.08), var(--shadow-neon-pink);
 }
 
 /* --- NEON BUTTONS --- */
@@ -168,25 +168,25 @@ h6 {
 }
 
 .btn-pink {
-  background: linear-gradient(90deg, #ff007f, #b92ffc);
+  background: linear-gradient(90deg, #ff6a00, #ff8c00);
   color: #fff;
-  box-shadow: 0 0 10px rgba(255, 0, 127, 0.3);
+  box-shadow: 0 2px 10px rgba(230, 92, 0, 0.2);
 }
 
 .btn-pink:hover {
-  box-shadow: 0 0 20px rgba(255, 0, 127, 0.7), 0 0 5px rgba(255, 255, 255, 0.5);
+  box-shadow: 0 4px 20px rgba(230, 92, 0, 0.4), 0 0 5px rgba(255, 255, 255, 0.2);
   transform: scale(1.02);
 }
 
 .btn-cyan {
-  background: linear-gradient(90deg, #00f3ff, #0099ff);
-  color: #05020c;
-  font-weight: 900;
-  box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+  background: linear-gradient(90deg, #0066cc, #0052a3);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(0, 102, 204, 0.2);
 }
 
 .btn-cyan:hover {
-  box-shadow: 0 0 20px rgba(0, 243, 255, 0.7), 0 0 5px rgba(255, 255, 255, 0.5);
+  box-shadow: 0 4px 20px rgba(0, 102, 204, 0.4), 0 0 5px rgba(255, 255, 255, 0.2);
   transform: scale(1.02);
 }
 
@@ -198,15 +198,15 @@ h6 {
 }
 
 .btn-outline:hover {
-  background: rgba(255, 0, 127, 0.1);
-  color: #fff;
-  box-shadow: 0 0 15px rgba(255, 0, 127, 0.4);
+  background: rgba(230, 92, 0, 0.05);
+  color: var(--neon-pink);
+  box-shadow: 0 2px 10px rgba(230, 92, 0, 0.1);
 }
 
 /* --- CYBER GLITCH TEXT --- */
 .glitch-text {
   position: relative;
-  color: #fff;
+  color: var(--text-primary);
 }
 
 .glitch-text::before,
@@ -328,10 +328,10 @@ h6 {
 
 /* --- GLOWING INPUT FIELDS --- */
 .cyber-input {
-  background: rgba(10, 5, 24, 0.8);
+  background: rgba(255, 255, 255, 0.95);
   border: 1px solid var(--border-glow-purple);
   border-radius: 4px;
-  color: #fff;
+  color: var(--text-primary);
   font-family: var(--font-sans);
   padding: 12px 16px;
   width: 100%;
@@ -341,7 +341,7 @@ h6 {
 
 .cyber-input:focus {
   border-color: var(--neon-cyan);
-  box-shadow: 0 0 10px rgba(0, 243, 255, 0.2), inset 0 0 5px rgba(0, 243, 255, 0.1);
+  box-shadow: 0 0 10px rgba(0, 102, 204, 0.15), inset 0 0 5px rgba(0, 102, 204, 0.05);
 }
 
 .cyber-select {
@@ -639,7 +639,7 @@ h6 {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: #020005;
+  background: #f8fafc;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -663,26 +663,25 @@ h6 {
   font-family: var(--font-sans);
   font-size: 0.75rem;
   letter-spacing: 0.2em;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   margin-bottom: 30px;
   text-transform: uppercase;
 }
 
 .progress-bar-wrapper {
   width: 100%;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(0, 243, 255, 0.2);
-  border-radius: 2px;
+  height: 8px;
+  background: rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(0, 102, 204, 0.3);
+  border-radius: 4px;
   overflow: hidden;
-  margin-bottom: 10px;
-  box-shadow: 0 0 10px rgba(0, 243, 255, 0.1);
+  margin-bottom: 15px;
 }
 
 .progress-bar-fill {
   height: 100%;
   background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan));
-  box-shadow: 0 0 8px var(--neon-cyan);
+  box-shadow: 0 0 4px var(--neon-pink);
   transition: width 0.1s ease;
 }
 
@@ -695,7 +694,7 @@ h6 {
 .progress-status {
   font-family: monospace;
   font-size: 0.75rem;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   height: 15px;
 }
 
@@ -706,10 +705,10 @@ h6 {
   left: 0;
   right: 0;
   z-index: 100;
-  background: rgba(5, 2, 12, 0.75);
+  background: rgba(240, 244, 248, 0.85);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(185, 47, 252, 0.15);
+  border-bottom: 1px solid rgba(71, 85, 105, 0.1);
   transition: all 0.3s ease;
 }
 .navbar-content {
@@ -734,7 +733,7 @@ h6 {
   font-size: 1.5rem;
   font-weight: 900;
   letter-spacing: 0.1em;
-  color: #fff;
+  color: var(--text-primary);
 }
 .desktop-menu {
   display: flex;
@@ -757,18 +756,18 @@ h6 {
   border-radius: 4px;
 }
 .nav-link:hover, .nav-link.active {
-  color: #fff;
-  text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
-  background: rgba(255, 255, 255, 0.05);
+  color: #000;
+  text-shadow: none;
+  background: rgba(15, 23, 42, 0.05);
 }
 .admin-nav-link {
   border: 1px solid transparent;
   color: var(--neon-cyan);
 }
 .admin-nav-link:hover, .admin-nav-link.active {
-  color: #fff;
-  background: rgba(0, 243, 255, 0.15);
-  border-color: rgba(0, 243, 255, 0.5);
+  color: var(--neon-cyan);
+  background: rgba(0, 102, 204, 0.08);
+  border-color: rgba(0, 102, 204, 0.25);
   box-shadow: var(--shadow-neon-cyan);
 }
 .logout-btn {
@@ -809,8 +808,8 @@ h6 {
   top: 100%;
   left: 0;
   right: 0;
-  background: rgba(5, 2, 12, 0.95);
-  border-bottom: 1px solid rgba(185, 47, 252, 0.3);
+  background: rgba(240, 244, 248, 0.98);
+  border-bottom: 1px solid rgba(71, 85, 105, 0.2);
   backdrop-filter: blur(20px);
   animation: slideDown 0.3s ease forwards;
 }

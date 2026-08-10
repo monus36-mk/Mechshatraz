@@ -35,7 +35,7 @@ export default function ElectricCanvas() {
         this.size = Math.random() * 2 + 1;
         this.alpha = 1;
         this.decay = Math.random() * 0.03 + 0.015;
-        this.color = Math.random() > 0.5 ? "#00f3ff" : "#ff007f";
+        this.color = Math.random() > 0.5 ? "#00a2ff" : "#ff6a00";
       }
 
       update() {
@@ -51,7 +51,7 @@ export default function ElectricCanvas() {
         ctx.globalAlpha = this.alpha;
         ctx.shadowBlur = this.size * 3;
         ctx.shadowColor = this.color;
-        ctx.fillStyle = "#fff";
+        ctx.fillStyle = this.color;
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
         ctx.fill();
@@ -68,7 +68,7 @@ export default function ElectricCanvas() {
         this.life = 10;
         this.maxLife = 10;
         this.points = [];
-        this.color = Math.random() > 0.3 ? "#00f3ff" : "#ff007f";
+        this.color = Math.random() > 0.3 ? "#00a2ff" : "#ff6a00";
         this.generatePoints();
       }
 
@@ -109,7 +109,7 @@ export default function ElectricCanvas() {
         if (this.points.length === 0) return;
         ctx.save();
         ctx.globalAlpha = this.life / this.maxLife;
-        ctx.strokeStyle = "#fff";
+        ctx.strokeStyle = this.color;
         ctx.lineWidth = Math.random() * 2 + 1;
         ctx.shadowBlur = 15;
         ctx.shadowColor = this.color;

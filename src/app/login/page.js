@@ -87,7 +87,7 @@ function LoginContent() {
         {/* Terminal Header */}
         <div className="auth-terminal-header">
           <Terminal size={16} className="text-neon-cyan" />
-          <span>ECLAT PORTAL // LOGIN</span>
+          <span>MECHSHATRAZ PORTAL // LOGIN</span>
           <div className="terminal-status-dot"></div>
         </div>
 
@@ -109,7 +109,7 @@ function LoginContent() {
               <input 
                 type="email" 
                 required 
-                placeholder="identity@eclat.com"
+                placeholder="participant@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="cyber-input"
@@ -143,7 +143,7 @@ function LoginContent() {
         </form>
 
         <div className="auth-footer-links">
-          <span>First deployment to Eclat? </span>
+          <span>First deployment to Mechshatraz? </span>
           <Link href={`/register?redirect=${encodeURIComponent(redirectPath)}`} className="text-neon-cyan">
             Sign Up
           </Link>
@@ -163,12 +163,12 @@ function LoginContent() {
           position: relative;
           width: 100%;
           max-width: 450px;
-          background: rgba(10, 5, 24, 0.75);
-          border-color: rgba(185, 47, 252, 0.3);
+          background: var(--bg-card);
+          border-color: var(--border-glow-purple);
           padding: 35px 30px;
         }
         .auth-card::after {
-          background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple));
+          background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan));
         }
         .auth-terminal-header {
           display: flex;
@@ -205,7 +205,7 @@ function LoginContent() {
           gap: 10px;
           background: rgba(255, 0, 127, 0.1);
           border: 1px solid var(--neon-pink);
-          color: #fff;
+          color: var(--neon-pink);
           padding: 12px 16px;
           border-radius: 4px;
           font-size: 0.9rem;

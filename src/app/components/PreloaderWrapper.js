@@ -27,10 +27,10 @@ export default function PreloaderWrapper({ children }) {
     return (
       <div className="preloader-container">
         <div className="preloader-content">
-          <div className="preloader-logo text-neon-pink glitch-text" data-text="ECLAT 2026">
-            ECLAT 2026
+          <div className="preloader-logo">
+            MECH<span className="text-neon-pink">SHATRAZ</span> '26
           </div>
-          <div className="preloader-sub">DEPARTMENT OF EEE // INITIALIZING</div>
+          <div className="preloader-sub">DEPARTMENT OF MECHANICAL ENGINEERING // INITIALIZING</div>
 
           {/* Progress bar container */}
           <div className="progress-bar-wrapper">
@@ -40,10 +40,10 @@ export default function PreloaderWrapper({ children }) {
           <div className="progress-percent text-neon-cyan">{loadingProgress}%</div>
 
           <div className="progress-status">
-            {loadingProgress < 30 && ">> Connecting to EEE database..."}
-            {loadingProgress >= 30 && loadingProgress < 60 && ">> Charging high-voltage capacitors..."}
-            {loadingProgress >= 60 && loadingProgress < 90 && ">> Calibrating voltage regulators..."}
-            {loadingProgress >= 90 && ">> Eclat system online. Launching..."}
+            {loadingProgress < 30 && ">> Connecting to Mech database..."}
+            {loadingProgress >= 30 && loadingProgress < 60 && ">> Assembling pneumatic subsystems..."}
+            {loadingProgress >= 60 && loadingProgress < 90 && ">> Calibrating mechanical linkages..."}
+            {loadingProgress >= 90 && ">> Mechshatraz system online. Launching..."}
           </div>
         </div>
       </div>

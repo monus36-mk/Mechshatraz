@@ -4,7 +4,7 @@ const smtpHost = process.env.SMTP_HOST || "smtp.gmail.com";
 const smtpPort = parseInt(process.env.SMTP_PORT || "587", 10);
 const smtpUser = process.env.SMTP_USER;
 const smtpPass = process.env.SMTP_PASS;
-const smtpFrom = process.env.SMTP_FROM || `Eclat 2026 <${smtpUser}>`;
+const smtpFrom = process.env.SMTP_FROM || `Mechshatraz 2026 <${smtpUser}>`;
 
 const isMockMode = !smtpUser || !smtpPass;
 
@@ -150,14 +150,14 @@ const getEmailWrapper = (title, contentHtml) => `
 <body>
   <div class="container">
     <div class="header">
-      <div class="logo">ECLAT<span>'26</span></div>
-      <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 5px;">DEPARTMENT OF EEE, AAMEC</div>
+      <div class="logo">MECH<span>SHATRAZ</span> '26</div>
+      <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 5px;">DEPARTMENT OF MECHANICAL ENGINEERING, AAMEC</div>
     </div>
     <div class="content">
       ${contentHtml}
     </div>
     <div class="footer">
-      <p>Eclat 2026 • National Level Technical Symposium</p>
+      <p>Mechshatraz 2026 • National Level Technical Symposium</p>
       <p>Need support? Contact organizers via <a href="https://wa.me/918973667957" target="_blank" style="color: #00f3ff; text-decoration: none;">WhatsApp</a></p>
     </div>
   </div>
@@ -166,7 +166,7 @@ const getEmailWrapper = (title, contentHtml) => `
 `;
 
 export async function sendWelcomeEmail(toEmail, toName, ticketId) {
-  const title = "Welcome to Eclat 2026 - Registration Confirmed";
+  const title = "Welcome to Mechshatraz 2026 - Registration Confirmed";
   const passUrl = `http://localhost:3000/dashboard`;
   
   const contentHtml = getEmailWrapper(
@@ -174,7 +174,7 @@ export async function sendWelcomeEmail(toEmail, toName, ticketId) {
     `
     <h2 class="title-banner" style="color: #00f3ff; border-left-color: #00f3ff;">Registration Confirmed</h2>
     <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">Dear <strong>${toName}</strong>,</p>
-    <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">Thank you for registering for <strong>Eclat 2026</strong>, the National Level Technical Symposium organized by the Department of Electrical and Electronics Engineering (EEE) at AAMEC. We are pleased to welcome you as an official participant.</p>
+    <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">Thank you for registering for <strong>Mechshatraz 2026</strong>, the National Level Technical Symposium organized by the Department of Mechanical Engineering at AAMEC. We are pleased to welcome you as an official participant.</p>
     <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">Your registration has been successfully verified. Please find your general campus entry credentials below:</p>
     
     <div class="ticket-box">
@@ -216,7 +216,7 @@ export async function sendWelcomeEmail(toEmail, toName, ticketId) {
 }
 
 export async function sendEventConfirmationEmail(toEmail, toName, event) {
-  const title = `Eclat 2026 - Event Registration Confirmed: ${event.title}`;
+  const title = `Mechshatraz 2026 - Event Registration Confirmed: ${event.title}`;
   const passUrl = `http://localhost:3000/dashboard`;
   
   const coordinatorsHtml = (event.coordinators || []).map(c => 
@@ -288,14 +288,14 @@ export async function sendEventConfirmationEmail(toEmail, toName, event) {
 }
 
 export async function sendCertificateEmail(toEmail, toName, eventTitle, certificateUrl) {
-  const title = `Eclat 2026 - Certificate of Participation: ${eventTitle}`;
+  const title = `Mechshatraz 2026 - Certificate of Participation: ${eventTitle}`;
   
   const contentHtml = getEmailWrapper(
     title,
     `
     <h2 class="title-banner" style="color: #00f3ff; border-left-color: #00f3ff;">Certificate of Participation Issued</h2>
     <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">Dear <strong>${toName}</strong>,</p>
-    <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">Thank you for your active participation in <strong>${eventTitle}</strong> at <strong>Eclat 2026</strong>, organized by the Department of EEE, AAMEC.</p>
+    <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">Thank you for your active participation in <strong>${eventTitle}</strong> at <strong>Mechshatraz 2026</strong>, organized by the Department of Mechanical Engineering, AAMEC.</p>
     <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 15px 0;">We are pleased to inform you that your official Certificate of Participation has been issued by the symposium committee and is now ready for download:</p>
     
     <div style="text-align: center; margin: 30px 0;">
@@ -332,7 +332,7 @@ export async function sendCertificateEmail(toEmail, toName, eventTitle, certific
 }
 
 export async function sendResultsDeclaredEmail(toEmail, toName, eventTitle, winnerName1st, winnerName2nd, winnerName3rd) {
-  const title = `Eclat 2026 - Results Declared: ${eventTitle}`;
+  const title = `Mechshatraz 2026 - Results Declared: ${eventTitle}`;
   
   const contentHtml = getEmailWrapper(
     title,

@@ -18,8 +18,8 @@ function EventsContent() {
   const [dbEvents, setDbEvents] = useState([]);
   const [eventsLoading, setEventsLoading] = useState(true);
 
-  // Check if current date is past September 8th, 2026 deadline
-  const isRegistrationClosed = new Date() > new Date("2026-09-08T23:59:59");
+  // Check if current date is past August 20th, 2026 deadline
+  const isRegistrationClosed = new Date() > new Date("2026-08-20T23:59:59");
 
   // Fetch events from DB on mount
   useEffect(() => {
@@ -217,7 +217,7 @@ function EventsContent() {
 
                 {/* Core Title */}
                 <div className="card-body">
-                  <span className="card-prefix">ECLAT HOST</span>
+                  <span className="card-prefix">MECHSHATRAZ HOST</span>
                   <h2 className="card-title">{event.title}</h2>
                   <p className="card-desc">{event.description}</p>
                 </div>
@@ -444,8 +444,8 @@ function EventsContent() {
           padding-bottom: 5px;
         }
         .filter-tab {
-          background: rgba(10, 5, 24, 0.6);
-          border: 1px solid rgba(185, 47, 252, 0.2);
+          background: rgba(255, 255, 255, 0.85);
+          border: 1px solid var(--border-glow-purple);
           color: var(--text-secondary);
           padding: 8px 24px;
           border-radius: 4px;
@@ -457,12 +457,12 @@ function EventsContent() {
           transition: all 0.2s ease;
         }
         .filter-tab:hover, .filter-tab.active {
-          border-color: var(--neon-purple);
+          border-color: var(--neon-pink);
           color: #fff;
-          background: rgba(185, 47, 252, 0.15);
+          background: var(--neon-pink);
         }
         .filter-tab.active {
-          box-shadow: 0 0 10px rgba(185, 47, 252, 0.2);
+          box-shadow: var(--shadow-neon-pink);
         }
 
         /* GRID CARDS */
@@ -541,7 +541,7 @@ function EventsContent() {
         .card-title {
           font-size: 1.4rem;
           font-weight: 700;
-          color: #fff;
+          color: var(--text-primary);
           margin-bottom: 12px;
           letter-spacing: 0.02em;
         }
@@ -560,12 +560,12 @@ function EventsContent() {
         }
         .btn-explore {
           width: 100%;
-          background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple));
+          background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan));
           color: #fff;
           font-weight: 700;
         }
         .btn-explore:hover {
-          box-shadow: 0 0 15px var(--neon-pink);
+          box-shadow: var(--shadow-neon-pink);
         }
 
         /* EMPTY STATE */
@@ -595,7 +595,7 @@ function EventsContent() {
           left: 0;
           right: 0;
           bottom: 0;
-          background: rgba(5, 2, 12, 0.85);
+          background: rgba(15, 23, 42, 0.6);
           backdrop-filter: blur(8px);
           display: flex;
           align-items: center;
@@ -611,7 +611,7 @@ function EventsContent() {
           overflow-y: auto;
           animation: scaleUp 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
           background: var(--bg-darker);
-          border-color: rgba(185, 47, 252, 0.4);
+          border-color: var(--border-glow-purple);
           padding: 30px;
         }
         .modal-container::after {
@@ -647,7 +647,7 @@ function EventsContent() {
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
           gap: 15px;
-          background: rgba(255, 255, 255, 0.02);
+          background: rgba(15, 23, 42, 0.03);
           border: 1px solid rgba(255, 255, 255, 0.05);
           border-radius: 6px;
           padding: 16px;
@@ -672,7 +672,7 @@ function EventsContent() {
           font-family: var(--font-sub);
           font-size: 0.95rem;
           font-weight: 600;
-          color: #fff;
+          color: var(--text-primary);
           display: block;
           margin-top: 2px;
         }

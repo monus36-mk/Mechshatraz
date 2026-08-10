@@ -89,8 +89,8 @@ export default function Navbar() {
         {/* LOGO */}
         <a href="/" className="logo-container" style={{ textDecoration: "none" }}>
           <Terminal className="logo-icon text-neon-pink" size={24} />
-          <span className="logo-text glitch-text" data-text="ECLAT '26">
-            ECLAT <span className="text-neon-pink">'26</span>
+          <span className="logo-text">
+            MECH<span className="text-neon-pink">SHATRAZ</span> '26
           </span>
         </a>
 

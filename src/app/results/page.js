@@ -52,7 +52,7 @@ export default function Results() {
     <div className="results-page container">
       <div className="results-header">
         <h1 className="glitch-text" data-text="HALL OF FAME">HALL OF FAME</h1>
-        <p className="subtitle">Official standings and winners list for Eclat 2026 events.</p>
+        <p className="subtitle">Official standings and winners list for MECHSHATRAZ '26 events.</p>
       </div>
 
       <div className="results-grid">
@@ -153,7 +153,7 @@ export default function Results() {
         }
         
         .results-card {
-          background: rgba(10, 5, 24, 0.6);
+          background: rgba(10, 16, 27, 0.6);
           border-color: rgba(255, 255, 255, 0.05);
           padding: 24px;
           display: flex;
@@ -173,13 +173,13 @@ export default function Results() {
           display: flex;
           flex-direction: column;
           gap: 10px;
-          border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+          border-bottom: 1px dashed var(--border-glow-purple);
           padding-bottom: 14px;
           margin-bottom: 16px;
         }
         .event-title {
           font-size: 1.25rem;
-          color: #fff;
+          color: var(--text-primary);
           letter-spacing: 0.02em;
         }
 
@@ -250,7 +250,7 @@ export default function Results() {
           font-family: var(--font-sub);
           font-size: 1.05rem;
           font-weight: 700;
-          color: #fff;
+          color: var(--text-primary);
           margin-top: 2px;
         }
         .award-dec {

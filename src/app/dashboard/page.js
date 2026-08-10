@@ -241,7 +241,7 @@ export default function Dashboard() {
         <div className="ticket-column">
           <div className="cyber-card ticket-card">
             <div className="ticket-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span className="ticket-tag">ECLAT 2026</span>
+              <span className="ticket-tag">MECHSHATRAZ '26</span>
               {user?.gateCheckedIn ? (
                 <span className="ticket-tag text-neon-cyan" style={{ border: "1px solid var(--neon-cyan)", padding: "2px 8px", borderRadius: "4px", fontSize: "0.6rem", textShadow: "0 0 5px var(--neon-cyan)", background: "rgba(0, 243, 255, 0.1)" }}>GATE ENTRY ACTIVE</span>
               ) : (
@@ -272,9 +272,9 @@ export default function Dashboard() {
 
               {/* QR Code and barcode */}
               <div className="ticket-footer">
-                <div className="qr-wrapper" style={{ position: "relative", width: "130px", height: "130px", background: "rgba(10, 5, 24, 0.4)", borderRadius: "8px", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div className="qr-wrapper" style={{ position: "relative", width: "130px", height: "130px", background: "rgba(10, 16, 27, 0.4)", borderRadius: "8px", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
                   <img
-                    src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${user?.id || ""}&color=00f3ff&bgcolor=0a0518`}
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${user?.id || ""}&color=00a2ff&bgcolor=070a13`}
                     alt="Entry QR Pass"
                     width={120}
                     height={120}
@@ -293,7 +293,7 @@ export default function Dashboard() {
             {/* Glowing neon barcode effect */}
             <div className="barcode-container">
               <div className="barcode-lines"></div>
-              <div className="barcode-text">ECLAT ENTRY PASS</div>
+              <div className="barcode-text">MECHSHATRAZ PASS</div>
             </div>
           </div>
         </div>
@@ -318,17 +318,17 @@ export default function Dashboard() {
           font-size: 0.65rem;
           color: var(--text-muted);
           margin-bottom: 20px;
-          border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+          border-bottom: 1px solid var(--border-glow-purple);
           padding-bottom: 8px;
         }
 
         /* PROFILE CARD */
         .profile-card {
           margin-bottom: 30px;
-          background: rgba(18, 7, 43, 0.4);
+          background: var(--bg-card);
         }
         .profile-card::after {
-          background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple));
+          background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan));
         }
         .profile-avatar-wrapper {
           display: flex;
@@ -345,11 +345,11 @@ export default function Dashboard() {
           display: flex;
           align-items: center;
           justify-content: center;
-          background: rgba(255, 0, 127, 0.1);
+          background: rgba(230, 92, 0, 0.15);
           font-family: var(--font-display);
           font-size: 1.4rem;
           font-weight: 700;
-          color: #fff;
+          color: var(--neon-pink);
         }
         .profile-name {
           font-size: 1.4rem;
@@ -363,7 +363,7 @@ export default function Dashboard() {
         .meta-item {
           display: flex;
           justify-content: space-between;
-          border-bottom: 1px dashed rgba(255, 255, 255, 0.03);
+          border-bottom: 1px dashed var(--border-glow-purple);
           padding-bottom: 8px;
           font-size: 0.95rem;
         }
@@ -374,7 +374,7 @@ export default function Dashboard() {
           letter-spacing: 0.05em;
         }
         .meta-val {
-          color: #fff;
+          color: var(--text-primary);
           word-break: break-all;
           text-align: right;
           max-width: 60%;
@@ -382,10 +382,10 @@ export default function Dashboard() {
 
         /* REGISTRATIONS LOG */
         .registrations-card {
-          background: rgba(18, 7, 43, 0.4);
+          background: var(--bg-card);
         }
         .registrations-card::after {
-          background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+          background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
         }
         .card-section-title {
           font-size: 1.1rem;
@@ -413,7 +413,7 @@ export default function Dashboard() {
         .reg-item-body h4 {
           font-size: 1.05rem;
           margin: 2px 0 6px 0;
-          color: #fff;
+          color: var(--text-primary);
         }
         .reg-item-cat {
           font-family: var(--font-display);
@@ -449,12 +449,12 @@ export default function Dashboard() {
 
         /* ENTRY PASS TICKET */
         .ticket-card {
-          background: #110825;
-          border: 1px dashed var(--neon-cyan);
+          background: #ffffff;
+          border: 1px dashed var(--neon-pink);
           border-radius: 16px;
           padding: 0;
           overflow: visible;
-          box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+          box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
         }
         .ticket-card::after {
           display: none;
@@ -462,8 +462,8 @@ export default function Dashboard() {
         .ticket-header {
           display: flex;
           justify-content: space-between;
-          background: rgba(0, 243, 255, 0.05);
-          border-bottom: 1px dashed rgba(0, 243, 255, 0.2);
+          background: rgba(230, 92, 0, 0.05);
+          border-bottom: 1px dashed rgba(230, 92, 0, 0.2);
           padding: 16px 24px;
           border-radius: 16px 16px 0 0;
         }
@@ -483,8 +483,8 @@ export default function Dashboard() {
           letter-spacing: 0.1em;
           text-align: center;
           margin-bottom: 24px;
-          color: #fff;
-          text-shadow: 0 0 10px rgba(0, 243, 255, 0.4);
+          color: var(--text-primary);
+          text-shadow: none;
         }
         .ticket-user-info {
           display: flex;
@@ -503,7 +503,7 @@ export default function Dashboard() {
           font-family: var(--font-sub);
           font-size: 1.2rem;
           font-weight: 700;
-          color: #fff;
+          color: var(--text-primary);
           margin-top: 4px;
           display: block;
         }

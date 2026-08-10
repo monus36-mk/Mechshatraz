@@ -95,7 +95,7 @@ function RegisterContent() {
         {/* Terminal Header */}
         <div className="auth-terminal-header">
           <Terminal size={16} className="text-neon-pink" />
-          <span>ECLAT_REGISTER_SECURE // v2.6</span>
+          <span>MECHSHATRAZ_REGISTER_SECURE // v2.6</span>
           <div className="terminal-status-dot"></div>
         </div>
 
@@ -133,7 +133,7 @@ function RegisterContent() {
                 <input 
                   type="email" 
                   required 
-                  placeholder="identity@eclat.com"
+                  placeholder="participant@email.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="cyber-input"
@@ -179,7 +179,7 @@ function RegisterContent() {
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
                   className="cyber-input"
-                  style={{ width: "100%", background: "#05020c", color: "#fff", cursor: "pointer" }}
+                  style={{ width: "100%", background: "#070a13", color: "#fff", cursor: "pointer" }}
                 >
                   <option value="CSE">CSE (Computer Science)</option>
                   <option value="IT">IT (Information Technology)</option>
@@ -201,7 +201,7 @@ function RegisterContent() {
                   value={year}
                   onChange={(e) => setYear(e.target.value)}
                   className="cyber-input"
-                  style={{ width: "100%", background: "#05020c", color: "#fff", cursor: "pointer" }}
+                  style={{ width: "100%", background: "#070a13", color: "#fff", cursor: "pointer" }}
                 >
                   <option value="2">2nd Year</option>
                   <option value="3">3rd Year</option>
@@ -253,7 +253,7 @@ function RegisterContent() {
         </form>
 
         <div className="auth-footer-links">
-          <span>Already registered in Eclat? </span>
+          <span>Already registered in Mechshatraz? </span>
           <Link href={`/login?redirect=${encodeURIComponent(redirectPath)}`} className="text-neon-pink">
             Login
           </Link>
@@ -273,12 +273,12 @@ function RegisterContent() {
           position: relative;
           width: 100%;
           max-width: 600px;
-          background: rgba(10, 5, 24, 0.75);
-          border-color: rgba(0, 243, 255, 0.3);
+          background: var(--bg-card);
+          border-color: var(--border-glow-purple);
           padding: 35px 30px;
         }
         .auth-card::after {
-          background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+          background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
         }
         .auth-terminal-header {
           display: flex;
@@ -315,7 +315,7 @@ function RegisterContent() {
           gap: 10px;
           background: rgba(255, 0, 127, 0.1);
           border: 1px solid var(--neon-pink);
-          color: #fff;
+          color: var(--neon-pink);
           padding: 12px 16px;
           border-radius: 4px;
           font-size: 0.9rem;

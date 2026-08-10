@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Terminal, Award, Users, Trophy, ChevronRight, Zap, Calendar, Clock } from "lucide-react";
+import { Award, Users, Trophy, ChevronRight, Zap, Calendar, Clock } from "lucide-react";
 import ElectricCanvas from "./components/ElectricCanvas";
 import ConfettiPopper from "./components/ConfettiPopper";
 
@@ -49,9 +49,9 @@ export default function Home() {
     return () => clearInterval(interval);
   }, []);
 
-  // Calculate target date (September 12, 2026)
+  // Calculate target date (August 29, 2026)
   useEffect(() => {
-    const targetDate = new Date("2026-09-12T09:00:00").getTime();
+    const targetDate = new Date("2026-08-29T09:00:00").getTime();
 
     const interval = setInterval(() => {
       const now = new Date().getTime();
@@ -80,20 +80,18 @@ export default function Home() {
 
   const stats = [
     { label: "Total Prize Pool", value: "₹50K+", icon: Award, color: "text-neon-yellow" },
-    { label: "Symposium Events", value: "11", icon: Trophy, color: "text-neon-pink" },
+    { label: "Symposium Events", value: "7", icon: Trophy, color: "text-neon-pink" },
     { label: "Active Participants", value: "1000+", icon: Users, color: "text-neon-cyan" }
   ];
-
-
 
   if (showPreloader) {
     return (
       <div className="preloader-container">
         <div className="preloader-content">
-          <div className="preloader-logo text-neon-pink glitch-text" data-text="ECLAT 2026">
-            ECLAT 2026
+          <div className="preloader-logo">
+            MECH<span className="text-neon-pink">SHATRAZ</span> '26
           </div>
-          <div className="preloader-sub">DEPARTMENT OF EEE // INITIALIZING</div>
+          <div className="preloader-sub">DEPARTMENT OF MECHANICAL ENGINEERING // INITIALIZING</div>
 
           {/* Progress bar container */}
           <div className="progress-bar-wrapper">
@@ -103,10 +101,10 @@ export default function Home() {
           <div className="progress-percent text-neon-cyan">{loadingProgress}%</div>
 
           <div className="progress-status">
-            {loadingProgress < 30 && ">> Connecting to EEE database..."}
-            {loadingProgress >= 30 && loadingProgress < 60 && ">> Charging high-voltage capacitors..."}
-            {loadingProgress >= 60 && loadingProgress < 90 && ">> Calibrating voltage regulators..."}
-            {loadingProgress >= 90 && ">> Eclat system online. Launching..."}
+            {loadingProgress < 30 && ">> Connecting to Mech database..."}
+            {loadingProgress >= 30 && loadingProgress < 60 && ">> Assembling pneumatic subsystems..."}
+            {loadingProgress >= 60 && loadingProgress < 90 && ">> Calibrating mechanical linkages..."}
+            {loadingProgress >= 90 && ">> Mechshatraz system online. Launching..."}
           </div>
         </div>
       </div>
@@ -125,16 +123,16 @@ export default function Home() {
 
         <div className="container hero-content">
           <div className="badge-wrapper">
-            <span className="cyber-badge badge-tech">AAMEC // DEPARTMENT OF EEE</span>
+            <span className="cyber-badge badge-tech">AAMEC // DEPT OF MECHANICAL ENGINEERING</span>
             <span className="pulse-indicator pulse-pink"></span>
             <span className="time-broadcast">PRESENTS</span>
           </div>
 
-          <h1 className="hero-title glitch-text electric-glow-text" data-text="Eclat 2026">
-            Eclat 2026
+          <h1 className="hero-title">
+            MECH<span className="text-neon-pink">SHATRAZ</span> '26
           </h1>
           <p className="hero-subtitle">
-            The Ultimate Electrical & Electronics Engineering Showdown.
+            A National Level Technical Symposium. Innovate • Inspire • Impact.
             <br />
             <span className="text-neon-cyan" style={{ fontSize: "1.1rem", marginTop: "10px", display: "inline-block", fontWeight: "bold", textShadow: "0 0 8px rgba(0, 243, 255, 0.4)" }}>
               ⚡ FREE REGISTRATION FOR ALL EVENTS ⚡
@@ -146,12 +144,12 @@ export default function Home() {
             <div className="date-pill pill-cyan">
               <Calendar size={14} className="text-neon-cyan" style={{ filter: "drop-shadow(0 0 3px var(--neon-cyan))" }} />
               <span className="lbl">EVENT DATE:</span>
-              <span className="val">SEPT 12, 2026</span>
+              <span className="val">AUG 29, 2026</span>
             </div>
             <div className="date-pill pill-pink">
               <Clock size={14} className="text-neon-pink" style={{ filter: "drop-shadow(0 0 3px var(--neon-pink))" }} />
               <span className="lbl">REG DEADLINE:</span>
-              <span className="val">SEPT 08, 2026</span>
+              <span className="val">AUG 20, 2026</span>
             </div>
           </div>
 
@@ -216,7 +214,7 @@ export default function Home() {
         <div className="container">
           <h2 className="section-title">CHOOSE YOUR PATHWAY</h2>
           <p className="section-desc">
-            Eclat 2026 is partitioned into dual modules. Select your specialty or conquer both grids.
+            Mechshatraz '26 is partitioned into dual modules. Select your specialty or conquer both grids.
           </p>
 
           <div className="module-cards">
@@ -226,12 +224,12 @@ export default function Home() {
               <span className="cyber-badge badge-tech">MODULE 01</span>
               <h3 className="module-name text-neon-pink">TECHNICAL EVENTS</h3>
               <p className="module-text">
-                Deploy presentations, dissect electronics circuitry, build prototype solutions, and test your computing logic against speed debuggers.
+                Engage in speed 3D CAD modeling design challenges, present inspiring research papers, and dismantle/reassemble mechanical systems against the clock.
               </p>
               <div className="module-highlights">
+                <span>• CAD Modelling</span>
                 <span>• Paper Presentation</span>
-                <span>• Project Expo</span>
-                <span>• Circuit Debugging</span>
+                <span>• Dismantling & Mantling</span>
               </div>
               <Link href="/events?cat=Technical" className="btn-cyber btn-pink">
                 Load Tech Grid
@@ -244,11 +242,11 @@ export default function Home() {
               <span className="cyber-badge badge-nontech">MODULE 02</span>
               <h3 className="module-name text-neon-cyan">NON-TECHNICAL</h3>
               <p className="module-text">
-                Lock and load in Free Fire maps, test visual memory retainment, compete in kinetics flipping, and trace QR encryption clues across campus sectors.
+                Squad up in Free Fire battles, capture the industrial geometry and motions of the campus, and decrypt QR code coordinates.
               </p>
               <div className="module-highlights">
                 <span>• Free Fire Mobile</span>
-                <span>• Photography</span>
+                <span>• Industrial Photography</span>
                 <span>• QR Treasure Hunt</span>
               </div>
               <Link href="/events?cat=Non-Technical" className="btn-cyber btn-cyan">
@@ -288,8 +286,8 @@ export default function Home() {
           display: flex;
           align-items: center;
           gap: 12px;
-          background: rgba(185, 47, 252, 0.1);
-          border: 1px solid rgba(185, 47, 252, 0.3);
+          background: rgba(255, 106, 0, 0.1);
+          border: 1px solid rgba(255, 106, 0, 0.3);
           padding: 6px 16px;
           border-radius: 50px;
           margin-bottom: 24px;
@@ -307,8 +305,8 @@ export default function Home() {
           line-height: 1.1;
           letter-spacing: 0.05em;
           margin-bottom: 24px;
-          color: #fff;
-          text-shadow: 0 0 20px rgba(255, 0, 127, 0.2);
+          color: var(--text-primary);
+          text-shadow: 0 2px 10px rgba(230, 92, 0, 0.1);
         }
         .hero-subtitle {
           font-size: 1.15rem;
@@ -320,8 +318,8 @@ export default function Home() {
         
         /* TIMER */
         .countdown-container {
-          background: rgba(10, 5, 24, 0.6);
-          border: 1px solid rgba(185, 47, 252, 0.2);
+          background: rgba(255, 255, 255, 0.65);
+          border: 1px solid rgba(255, 106, 0, 0.25);
           padding: 20px;
           border-radius: 8px;
           margin-bottom: 25px;
@@ -353,8 +351,8 @@ export default function Home() {
           font-family: var(--font-display);
           font-size: 2.5rem;
           font-weight: 900;
-          color: #fff;
-          text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+          color: var(--text-primary);
+          text-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
         }
         .time-lbl {
           font-family: var(--font-sub);
@@ -367,7 +365,7 @@ export default function Home() {
         .time-colon {
           font-family: var(--font-display);
           font-size: 2rem;
-          color: var(--neon-purple);
+          color: var(--neon-cyan);
           transform: translateY(-8px);
           animation: blink 1s infinite;
         }
@@ -403,11 +401,11 @@ export default function Home() {
           padding: 20px 30px;
         }
         .stat-card::after {
-          background: linear-gradient(90deg, var(--neon-purple), var(--neon-cyan));
+          background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan));
         }
         .stat-icon-wrapper {
-          background: rgba(255, 255, 255, 0.03);
-          border: 1px solid rgba(255, 255, 255, 0.05);
+          background: rgba(15, 23, 42, 0.03);
+          border: 1px solid rgba(15, 23, 42, 0.05);
           width: 50px;
           height: 50px;
           border-radius: 8px;
@@ -442,7 +440,7 @@ export default function Home() {
           font-size: 2.2rem;
           text-align: center;
           margin-bottom: 12px;
-          background: linear-gradient(to right, #fff, var(--text-secondary));
+          background: linear-gradient(to right, var(--text-primary), var(--text-secondary));
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
         }
@@ -492,7 +490,7 @@ export default function Home() {
         }
         .nontech-module:hover {
           border-color: var(--neon-cyan);
-          box-shadow: 0 12px 40px 0 rgba(0, 243, 255, 0.15), var(--shadow-neon-cyan);
+          box-shadow: 0 12px 40px 0 rgba(0, 162, 255, 0.15), var(--shadow-neon-cyan);
         }
         .nontech-module .card-overlay {
           background-image: radial-gradient(circle at 100% 100%, var(--neon-cyan) 0%, transparent 60%);
@@ -599,31 +597,31 @@ export default function Home() {
           letter-spacing: 0.05em;
         }
         .date-pill .val {
-          color: #fff;
+          color: var(--text-primary);
         }
         .pill-cyan {
           border: 1px solid transparent;
-          background: linear-gradient(rgba(10, 5, 24, 0.95), rgba(10, 5, 24, 0.95)) padding-box,
-                      linear-gradient(135deg, #00f3ff, rgba(0, 243, 255, 0.15)) border-box;
+          background: linear-gradient(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.95)) padding-box,
+                      linear-gradient(135deg, #0066cc, rgba(0, 102, 204, 0.15)) border-box;
           clip-path: polygon(10px 0%, 100% 0%, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0% 100%, 0% 10px);
-          box-shadow: 0 0 10px rgba(0, 243, 255, 0.05);
+          box-shadow: 0 2px 10px rgba(0, 102, 204, 0.05);
         }
         .pill-cyan:hover {
-          background: linear-gradient(rgba(10, 5, 24, 0.85), rgba(10, 5, 24, 0.85)) padding-box,
-                      linear-gradient(135deg, #00f3ff, #0099ff) border-box;
-          box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+          background: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)) padding-box,
+                      linear-gradient(135deg, #0066cc, #0052a3) border-box;
+          box-shadow: 0 4px 15px rgba(0, 102, 204, 0.15);
         }
         .pill-pink {
           border: 1px solid transparent;
-          background: linear-gradient(rgba(10, 5, 24, 0.95), rgba(10, 5, 24, 0.95)) padding-box,
-                      linear-gradient(135deg, #ff007f, rgba(255, 0, 127, 0.15)) border-box;
+          background: linear-gradient(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.95)) padding-box,
+                      linear-gradient(135deg, #ff6a00, rgba(255, 106, 0, 0.15)) border-box;
           clip-path: polygon(0% 0%, calc(100% - 10px) 0%, 100% 10px, 100% 100%, 10px 100%, 0% calc(100% - 10px));
-          box-shadow: 0 0 10px rgba(255, 0, 127, 0.05);
+          box-shadow: 0 2px 10px rgba(255, 106, 0, 0.05);
         }
         .pill-pink:hover {
-          background: linear-gradient(rgba(10, 5, 24, 0.85), rgba(10, 5, 24, 0.85)) padding-box,
-                      linear-gradient(135deg, #ff007f, #b92ffc) border-box;
-          box-shadow: 0 0 15px rgba(255, 0, 127, 0.3);
+          background: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)) padding-box,
+                      linear-gradient(135deg, #ff6a00, #ff8c00) border-box;
+          box-shadow: 0 4px 15px rgba(255, 106, 0, 0.15);
         }
         @media (max-width: 480px) {
           .hero-event-dates {
