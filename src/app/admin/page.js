@@ -1691,17 +1691,17 @@ export default function AdminDashboard() {
           flex-shrink: 0;
         }
         .admin-tab:hover, .admin-tab.active {
-          color: #fff;
+          color: #000;
         }
         .admin-tab.active {
-          background: rgba(255, 255, 255, 0.03);
+          background: rgba(15, 23, 42, 0.05);
           color: var(--neon-cyan);
           border-bottom: 2px solid var(--neon-cyan);
           border-radius: 4px 4px 0 0;
         }
         
         .control-card {
-          background: rgba(18, 7, 43, 0.4);
+          background: var(--bg-card);
           padding: 30px;
         }
         .control-card::after {
@@ -1736,8 +1736,8 @@ export default function AdminDashboard() {
           margin-bottom: 30px;
         }
         .stat-pill {
-          background: rgba(255, 255, 255, 0.02);
-          border: 1px solid rgba(255, 255, 255, 0.05);
+          background: rgba(15, 23, 42, 0.03);
+          border: 1px solid var(--border-glow-purple);
           padding: 8px 16px;
           border-radius: 4px;
           font-size: 0.9rem;
@@ -1752,14 +1752,14 @@ export default function AdminDashboard() {
         .stat-pill .val {
           font-family: var(--font-sans);
           font-weight: 600;
-          color: #fff;
+          color: var(--text-primary);
         }
 
         /* TABLE */
         .table-wrapper {
           overflow-x: auto;
-          background: rgba(5, 2, 12, 0.4);
-          border: 1px solid rgba(255, 255, 255, 0.05);
+          background: var(--bg-card);
+          border: 1px solid var(--border-glow-purple);
           border-radius: 8px;
         }
         .cyber-table {
@@ -1770,8 +1770,8 @@ export default function AdminDashboard() {
           font-size: 0.95rem;
         }
         .cyber-table th {
-          background: rgba(255, 255, 255, 0.03);
-          border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+          background: rgba(15, 23, 42, 0.02);
+          border-bottom: 1px solid var(--border-glow-purple);
           font-family: var(--font-display);
           font-size: 0.75rem;
           color: var(--text-muted);
@@ -1780,12 +1780,12 @@ export default function AdminDashboard() {
         }
         .cyber-table td {
           padding: 16px;
-          border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+          border-bottom: 1px solid var(--border-glow-purple);
           color: var(--text-secondary);
         }
         .cyber-table tr:hover td {
-          background: rgba(255, 255, 255, 0.01);
-          color: #fff;
+          background: rgba(15, 23, 42, 0.02);
+          color: #000;
         }
 
         .empty-table-state {
@@ -1801,7 +1801,7 @@ export default function AdminDashboard() {
           color: var(--neon-pink);
         }
         .empty-table-state p {
-          color: var(--text-muted);
+          color: var(--text-secondary);
         }
 
         /* DECLARE WINNERS FORM */
@@ -1818,9 +1818,9 @@ export default function AdminDashboard() {
           display: flex;
           align-items: center;
           gap: 10px;
-          background: rgba(0, 243, 255, 0.08);
+          background: rgba(0, 243, 255, 0.05);
           border: 1px solid var(--neon-cyan);
-          color: #fff;
+          color: var(--text-primary);
           padding: 12px 16px;
           border-radius: 4px;
           font-size: 0.9rem;
